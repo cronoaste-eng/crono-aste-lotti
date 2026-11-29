@@ -344,12 +344,17 @@ def main():
         print("Fuori orario (%s, solo giorni feriali %s): non pubblico." % (adesso.strftime("%a %H:%M"), ORE))
         return 0
     visti = set(stato.get("visti", []))
+    # Lo stato in cache non si salva se il run fallisce (24 nov: lotti 31 e 32 ripubblicati).
+    # Il registro data/social_log.json invece si salva sempre: un bene gia' uscito su Facebook non si ripubblica.
+    registro_prec = carica(REGISTRO) or []
+    visti |= {str(v.get("id")) for v in registro_prec if v.get("id") and v.get("facebook")}
     nuovi = [l for l in lotti if l["id"] not in visti]
     if MODE in ("uno", "storia"):
         nuovi = sorted(lotti, key=lambda l: quando(l.get("pubblicata")) or datetime(2000, 1, 1), reverse=True)[:1]
     else:
         nuovi.sort(key=scadenza)
-    fatti_oggi = stato.get("giorni", {}).get(oggi, 0)
+    fatti_oggi = max(stato.get("giorni", {}).get(oggi, 0),
+                     sum(1 for v in registro_prec if str(v.get("facebook") or "").startswith(oggi)))
     disponibili = max(0, MAX_DAY - fatti_oggi) if MODE == "send" else MAX_RUN
     da_fare = nuovi[: min(MAX_RUN, disponibili)]
     print("Beni nuovi: %d; oggi gia' pubblicati: %d; questa volta: %d." % (len(nuovi), fatti_oggi, len(da_fare)))
