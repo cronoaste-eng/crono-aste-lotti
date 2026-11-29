@@ -3,7 +3,7 @@ run-name: Controllo notturno (${{ inputs.mode || 'send' }}${{ inputs.giorno && f
 
 # Avvio principale: Worker Cloudflare avvio-workflows alle 23:00 UTC (mezzanotte in Italia d'inverno, l'1 d'estate),
 # con mode=send. Riserva: questo cron (i cron di GitHub saltano) e il ciclo live al mattino se il report manca.
-# Lo script non rimanda il report se ne e' gia' partito uno nelle ultime 20 ore.
+# Il run che invia il report lascia nella cache di Actions la chiave controllo-AAAA-MM-GG: per quel giorno non si rimanda.
 on:
   schedule:
     - cron: "40 23 * * *"
@@ -33,6 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Controllo e report
+        id: controllo
         env:
           GH_TOKEN: ${{ github.token }}
           CONTROLLO_MODE: ${{ inputs.mode || 'send' }}
@@ -44,3 +45,11 @@ jobs:
           NOTIFY_EMAIL: ${{ vars.NOTIFY_EMAIL }}
           SENDER_EMAIL: ${{ vars.SENDER_EMAIL }}
         run: python3 controllo_notturno.py
+      - name: Segno "report inviato" per questo giorno
+        if: steps.controllo.outputs.segno != ''
+        run: echo "${{ steps.controllo.outputs.segno }}" > segno-report.txt
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        if: steps.controllo.outputs.segno != ''
+        with:
+          path: segno-report.txt
+          key: ${{ steps.controllo.outputs.segno }}

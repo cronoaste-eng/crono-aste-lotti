@@ -263,13 +263,10 @@ def controlla_scraper():
     n_inizio = len((lotti_inizio or {}).get("lotti", []))
     a_fine = len((arch_fine or {}).get("lotti", []))
     a_inizio = len((arch_inizio or {}).get("lotti", []))
-    agg = (lotti_fine or {}).get("aggiornato", "")
-    try:
-        t_agg = iso(agg) if agg else t_lotti
-    except ValueError:
-        t_agg = t_lotti
-    motivo = "%d run (%d falliti); lotti %d->%d, archivio %d->%d; ultimo aggiornamento %s" % (
-        len(runs), len(ko), n_inizio, n_fine, a_inizio, a_fine, ora_roma(t_agg) if t_agg else "?")
+    # lotti.json si riscrive solo quando cambia qualcosa: fa fede la fine dell'ultimo run riuscito dello scraper
+    t_agg = max((iso(r["updated_at"]) for r in ok), default=None)
+    motivo = "%d run riusciti (%d falliti); lotti %d->%d, archivio %d->%d; ultimo giro %s" % (
+        len(ok), len(ko), n_inizio, n_fine, a_inizio, a_fine, ora_roma(t_agg) if t_agg else "nessuno")
     stato = OK
     if n_fine == 0 or a_fine < a_inizio:
         stato = ERR
@@ -404,11 +401,12 @@ def controlla_telegram():
     elif FERIALE and attesa > 2 and mandati == 0:
         esito("Telegram canale", ERR, motivo + " e nessun invio")
     elif attesa > 10:
-        esito("Telegram canale", ATT, motivo + " (arretrato: 2 per giro dello scraper)")
+        esito("Telegram canale", ATT, motivo + " (arretrato: fino a 6 per giro dello scraper, prima i piu' urgenti)")
     else:
         esito("Telegram canale", OK, motivo)
     runs = run_del_giorno("eventi-telegram.yml")
-    ok = [r for r in runs if r.get("conclusion") == "success"]
+    ok = [r for r in runs if r.get("conclusion") == "success"
+          and not re.search(r"^Riepilogo di oggi gia' inviato: non lo rimando\.$", log_run(r), re.M)]
     if len(ok) == 1:
         esito("Riepilogo eventi (privato)", OK, "inviato alle %s" % ora_roma(iso(ok[0]["updated_at"])))
     elif len(ok) > 1:
@@ -436,7 +434,8 @@ def controlla_promemoria():
     err = sum(d.get("errori", 0) for d in veri)
     es = sum(d.get("esaminati", 0) for d in veri)
     motivo = "%d giri; esaminati %d, inviati %d, errori %d" % (len(veri), es, inv, err)
-    esito("Promemoria email", ERR if err else (ATT if len(veri) > 1 else OK), motivo)
+    doppio = len(veri) > 1 and sum(d.get("inviati", 0) for d in veri[1:]) > 0
+    esito("Promemoria email", ERR if err else (ATT if doppio else OK), motivo)
 
 
 # ---------------------------------------------------------------- 8. sito
@@ -622,18 +621,28 @@ def componi():
     return "\n".join(righe)[:4000]
 
 
+def segno_report():
+    return "controllo-%s" % G.isoformat()
+
+
 def gia_fatto_oggi():
-    """In modalita' send: un altro run riuscito del controllo nelle ultime 20 ore = non rimandare."""
+    """Report di questo giorno gia' inviato? Il run che lo invia lascia nella cache di Actions la chiave
+    controllo-AAAA-MM-GG. NON si guarda lo stato dei run: anche un run che salta finisce "success"
+    (errore del 26-27 nov: i run saltati si coprivano a vicenda e il report non partiva piu')."""
     try:
-        da = dt.datetime.now(UTC) - dt.timedelta(hours=20)
-        d = gh("repos/%s/actions/workflows/controllo-notturno.yml/runs?per_page=20&created=%s" % (REPO, urllib.parse.quote(">=" + z(da))))
-        mio = os.environ.get("GITHUB_RUN_ID", "")
-        for r in d.get("workflow_runs", []):
-            if str(r["id"]) != mio and r.get("conclusion") == "success" and (r.get("display_title") or "") == "Controllo notturno (send)":
-                return True
-    except Exception:
-        pass
-    return False
+        d = gh("repos/%s/actions/caches?key=%s" % (REPO, segno_report()))
+        return any(c.get("key") == segno_report() for c in d.get("actions_caches", []))
+    except Exception as e:
+        print("Controllo del segno non riuscito (%s): invio comunque." % e)
+        return False
+
+
+def segna_inviato():
+    """Dice al passo successivo del workflow di salvare il segno controllo-AAAA-MM-GG."""
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a") as f:
+            f.write("segno=%s\n" % segno_report())
 
 
 def invia_telegram(testo):
@@ -672,7 +681,7 @@ def main():
         print("CONTROLLO_MODE deve essere prova o send")
         return 2
     if MODE == "send" and gia_fatto_oggi():
-        print("Report gia' inviato nelle ultime 20 ore: non lo rimando.")
+        print("Report del %s gia' inviato: non lo rimando." % G.strftime("%d/%m/%Y"))
         return 0
     for f in CONTROLLI:
         try:
@@ -688,6 +697,7 @@ def main():
         print("\n(modalita' prova: nessun invio)")
         return 0
     if invia_telegram(testo) or invia_email(testo):
+        segna_inviato()
         return 0
     return 1  # il run fallisce: il ciclo live lo rilancia
 
