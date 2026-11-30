@@ -584,9 +584,11 @@ def controlla_sicurezza():
             esito("Avvisi Dependabot", OK if n == 0 else ATT, "%d avvisi aperti" % n)
         else:
             if "disabled" in corpo:
-                esito("Avvisi Dependabot", NV, "avvisi Dependabot disattivati sul repo (si attivano gratis dalle impostazioni)")
+                esito("Avvisi Dependabot", ATT, "avvisi Dependabot disattivati sul repo (si attivano gratis dalle impostazioni)")
             else:
-                esito("Avvisi Dependabot", NV, "il token del workflow non li puo' leggere (%s)" % st)
+                # Il token del workflow non puo' leggerli (anche con security-events: read, prova del 30 nov):
+                # li legge ogni mattina l'attivita' programmata sul Mac (controllo-mattino-cronoaste) con gh.
+                print("Avvisi Dependabot: non leggibili dal workflow (%s), li controlla l'attivita' del mattino." % st)
     except Exception as e:
         esito("Avvisi Dependabot", NV, type(e).__name__)
 
