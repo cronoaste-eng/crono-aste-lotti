@@ -21,6 +21,7 @@ on:
 permissions:
   actions: read
   contents: read
+  security-events: read   # avvisi Dependabot (attivati il 30 nov)
 
 concurrency:
   group: controllo-notturno
