@@ -10,6 +10,7 @@ Solo conteggi aggregati per giorno, mai dati di persone. I giorni sono quelli di
 import json
 import os
 import sys
+import time
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -33,9 +34,7 @@ def mask(s):
     return s
 
 
-def chiama(url, params, token):
-    p = dict(params)
-    p["access_token"] = token
+def chiama_una(url, p):
     try:
         r = requests.get(url, params=p, timeout=40)
         try:
@@ -45,6 +44,27 @@ def chiama(url, params, token):
         return r.status_code, j
     except Exception as e:  # noqa: BLE001
         return 0, {"error": {"message": mask(e)}}
+
+
+def temporaneo(code, j):
+    """Errori passeggeri di Meta (es. codice 2 "unexpected error, retry later", 29 nov) o di rete: si riprova."""
+    e = j.get("error") or {}
+    return code == 0 or code >= 500 or e.get("is_transient") is True or e.get("code") in (1, 2, 4, 17, 341)
+
+
+RIPROVE = [4]  # al massimo 4 riprove per run, per restare nel timeout di 10 minuti del workflow
+
+
+def chiama(url, params, token):
+    p = dict(params)
+    p["access_token"] = token
+    for attesa in (20, 60, None):
+        code, j = chiama_una(url, p)
+        if not ((code != 200 or "error" in j) and temporaneo(code, j)) or attesa is None or RIPROVE[0] <= 0:
+            return code, j
+        RIPROVE[0] -= 1
+        print("Meta: errore passeggero (%s), riprovo tra %d s." % (esito(code, j), attesa), file=sys.stderr)
+        time.sleep(attesa)
 
 
 def usa_token_insights():

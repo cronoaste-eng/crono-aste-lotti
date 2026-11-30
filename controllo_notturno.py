@@ -22,6 +22,7 @@ import re
 import socket
 import ssl
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -165,11 +166,18 @@ def log_run(run):
     try:
         jobs = gh("repos/%s/actions/runs/%d/jobs" % (REPO, rid)).get("jobs", [])
         for j in jobs:
-            grezzo = scarica_log(j["id"])
+            for prova in (1, 2, 3):  # 26 nov: un log non scaricato al primo colpo
+                try:
+                    grezzo = scarica_log(j["id"])
+                    break
+                except Exception:
+                    if prova == 3:
+                        raise
+                    time.sleep(5 * prova)
             grezzo = re.sub(r"\x1b\[[0-9;]*m", "", grezzo)
             testo += "\n".join(re.sub(r"^\S+Z ", "", r) for r in grezzo.splitlines()) + "\n"
     except Exception as e:  # log scaduti o non leggibili
-        testo = "LOG-NON-LEGGIBILE %s" % e
+        testo = "LOG-NON-LEGGIBILE %s (%s %s)" % (e, run.get("name", "?"), ora_roma(iso(run["created_at"])))
     _log_cache[rid] = testo
     return testo
 
@@ -490,7 +498,12 @@ def controlla_sito():
         else:
             x = cf[0]
             st = x.get("conclusion") or x.get("status")
-            esito("Ultimo deploy Pages", OK if st == "success" else ERR, "commit %s: %s" % (c["sha"][:7], st))
+            # un deploy appena partito non e' un errore: lo diventa se resta in corso piu' di 30 minuti
+            # (5 nov: un deploy bloccato e annullato a mano)
+            inizio = x.get("started_at") or c["commit"]["committer"]["date"]
+            fresco = st in ("queued", "in_progress") and dt.datetime.now(UTC) - iso(inizio) < dt.timedelta(minutes=30)
+            esito("Ultimo deploy Pages", OK if st == "success" else (ATT if fresco else ERR),
+                  "commit %s: %s%s" % (c["sha"][:7], st, " (appena partito)" if fresco else ""))
     except Exception as e:
         esito("Ultimo deploy Pages", NV, str(e))
 
@@ -531,18 +544,25 @@ def controlla_brevo():
 
 # ---------------------------------------------------------------- 10. sicurezza
 def controlla_sicurezza():
-    falliti = []
+    # Un run fallito seguito nello stesso giorno da un run riuscito dello stesso workflow e' "ripreso" (es. errore
+    # passeggero di Meta o del mirror apt): si scrive nel motivo ma non accende l'ATTENZIONE.
+    falliti, ripresi = [], []
     for repo in (REPO, REPO_SITO):
         try:
-            for r in tutti_i_run(repo):
+            runs = tutti_i_run(repo)
+            for r in runs:
                 if r.get("conclusion") in ("failure", "timed_out", "startup_failure"):
-                    falliti.append("%s %s" % (r.get("name"), ora_roma(iso(r["created_at"]))))
+                    voce = "%s %s" % (r.get("name"), ora_roma(iso(r["created_at"])))
+                    dopo = any(x.get("workflow_id") == r.get("workflow_id") and x.get("conclusion") == "success"
+                               and x["created_at"] > r["created_at"] for x in runs)
+                    (ripresi if dopo else falliti).append(voce)
         except Exception as e:
             falliti.append("%s non letto (%s)" % (repo, e))
+    nota = ("; ripresi dal giro dopo: %s" % ", ".join(ripresi[:6])) if ripresi else ""
     if falliti:
-        esito("Run falliti (tutti i workflow)", ATT, "%d: %s" % (len(falliti), ", ".join(falliti[:6])))
+        esito("Run falliti (tutti i workflow)", ATT, "%d: %s%s" % (len(falliti), ", ".join(falliti[:6]), nota))
     else:
-        esito("Run falliti (tutti i workflow)", OK, "nessuno")
+        esito("Run falliti (tutti i workflow)", OK, ("nessuno" + nota) if not ripresi else nota[2:])
     oggi = dt.datetime.now(ROMA).date()
     vicine = []
     stato = OK
@@ -563,7 +583,10 @@ def controlla_sicurezza():
             n = len(json.loads(corpo))
             esito("Avvisi Dependabot", OK if n == 0 else ATT, "%d avvisi aperti" % n)
         else:
-            esito("Avvisi Dependabot", NV, "il token del workflow non li puo' leggere (%s)" % st)
+            if "disabled" in corpo:
+                esito("Avvisi Dependabot", NV, "avvisi Dependabot disattivati sul repo (si attivano gratis dalle impostazioni)")
+            else:
+                esito("Avvisi Dependabot", NV, "il token del workflow non li puo' leggere (%s)" % st)
     except Exception as e:
         esito("Avvisi Dependabot", NV, type(e).__name__)
 
@@ -688,9 +711,10 @@ def main():
             f()
         except Exception as e:
             esito(f.__name__.replace("controlla_", "Controllo ").capitalize(), ERR, "controllo non riuscito: %s" % e)
-    illeggibili = sum(1 for t in _log_cache.values() if t.startswith("LOG-NON-LEGGIBILE"))
+    illeggibili = [t[len("LOG-NON-LEGGIBILE "):][:80] for t in _log_cache.values() if t.startswith("LOG-NON-LEGGIBILE")]
     if illeggibili:
-        esito("Log dei run", NV, "%d log non leggibili: le voci che li usano possono essere sbagliate" % illeggibili)
+        esito("Log dei run", NV, "%d log non leggibili (%s): le voci che li usano possono essere sbagliate"
+              % (len(illeggibili), "; ".join(illeggibili[:3])))
     testo = componi()
     print(testo)
     if MODE == "prova":
