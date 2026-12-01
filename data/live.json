@@ -1,17 +1,6 @@
 {
- "aggiornato": "2026-12-01T14:10:40+00:00",
+ "aggiornato": "2026-12-01T14:15:30+00:00",
  "lotti": [
-  {
-   "id": "1736550",
-   "offerte": 30,
-   "rilanci": 26,
-   "prezzo": 3350.0,
-   "etichetta": "Prezzo di aggiudicazione",
-   "termine": "01/12/2026 14:45",
-   "stato_asta": "Gara chiusa - Gara aggiudicata",
-   "stato": "conclusa",
-   "esito": "con offerte"
-  },
   {
    "id": "1736538",
    "offerte": 40,
