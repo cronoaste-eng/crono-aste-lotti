@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-01T12:42:06+00:00",
+ "aggiornato": "2026-12-01T12:43:07+00:00",
  "lotti": [
   {
    "id": "1736546",
@@ -57,21 +57,10 @@
    "esito": ""
   },
   {
-   "id": "1736565",
-   "offerte": 15,
-   "rilanci": 11,
-   "prezzo": 1600.0,
-   "etichetta": "Miglior offerta",
-   "termine": "01/12/2026 13:45",
-   "stato_asta": "Gara aperta - Iscrizioni chiuse",
-   "stato": "attiva",
-   "esito": ""
-  },
-  {
    "id": "1736534",
-   "offerte": 20,
-   "rilanci": 17,
-   "prezzo": 4600.0,
+   "offerte": 21,
+   "rilanci": 18,
+   "prezzo": 4650.0,
    "etichetta": "Miglior offerta",
    "termine": "01/12/2026 14:00",
    "stato_asta": "Gara aperta - Iscrizioni chiuse",
@@ -113,9 +102,9 @@
   },
   {
    "id": "1736539",
-   "offerte": 37,
-   "rilanci": 30,
-   "prezzo": 2400.0,
+   "offerte": 38,
+   "rilanci": 31,
+   "prezzo": 2450.0,
    "etichetta": "Miglior offerta",
    "termine": "01/12/2026 14:00",
    "stato_asta": "Gara aperta - Iscrizioni chiuse",
@@ -146,9 +135,20 @@
   },
   {
    "id": "1736558",
-   "offerte": 14,
-   "rilanci": 10,
-   "prezzo": 2000.0,
+   "offerte": 15,
+   "rilanci": 11,
+   "prezzo": 2150.0,
+   "etichetta": "Miglior offerta",
+   "termine": "01/12/2026 14:00",
+   "stato_asta": "Gara aperta - Iscrizioni chiuse",
+   "stato": "attiva",
+   "esito": ""
+  },
+  {
+   "id": "1736565",
+   "offerte": 17,
+   "rilanci": 13,
+   "prezzo": 1700.0,
    "etichetta": "Miglior offerta",
    "termine": "01/12/2026 14:00",
    "stato_asta": "Gara aperta - Iscrizioni chiuse",
