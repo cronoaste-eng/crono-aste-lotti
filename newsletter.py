@@ -472,7 +472,8 @@ def main():
             g.write(f.read())
         indice = [x for x in indice if x.get("data") != oggi]
         indice.insert(0, {"data": oggi, "data_lunga": dl, "numero": numero, "oggetto": oggetto, "nuovi": nuovi_tot,
-                          "scadenze": len(scad), "altri": len(altri), "totale": totale})
+                          "scadenze": len(scad), "altri": len(altri), "totale": totale,
+                          "mostrati": len(nuovi) + len(scad) + len(altri)})
         salva(os.path.join(ARCH, "index.json"), indice)
         m = stato.get("mostrati", {})
         for d in b["nuovi"] + b["scadenze"] + b["altri"]:
