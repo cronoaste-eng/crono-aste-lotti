@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-01T12:46:08+00:00",
+ "aggiornato": "2026-12-01T12:47:09+00:00",
  "lotti": [
   {
    "id": "1736548",
@@ -124,9 +124,9 @@
   },
   {
    "id": "1736565",
-   "offerte": 20,
-   "rilanci": 16,
-   "prezzo": 1850.0,
+   "offerte": 21,
+   "rilanci": 17,
+   "prezzo": 1900.0,
    "etichetta": "Miglior offerta",
    "termine": "01/12/2026 14:15",
    "stato_asta": "Gara aperta - Iscrizioni chiuse",
