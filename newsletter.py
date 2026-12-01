@@ -31,8 +31,9 @@ SEDE = E("SEDE_LEGALE", "[indirizzo sede]")
 PIVA = E("PARTITA_IVA", "[partita IVA]")
 BREVO_KEY = E("BREVO_API_KEY", "")
 BREVO_LIST = E("BREVO_LIST_ID", "")
-TOT = 12          # beni totali per bollettino
-MAX_NUOVI = 3     # beni "nuovi" con foto grande
+TOT = 12          # minimo di beni per bollettino (se i nuovi sono pochi si aggiungono "altri beni")
+MAX_NUOVI = 3     # beni nuovi con foto grande; gli altri nuovi vanno in righe compatte
+# 1 dic 2026 (Mirko): il bollettino contiene TUTTI i beni nuovi rispetto al bollettino precedente
 MAX_SCAD = 3      # beni in scadenza
 GIORNI_NUOVO = 7
 GIORNI_SCAD = 10
@@ -109,7 +110,19 @@ def dato(l, ora):
 
 
 # ---------- selezione ----------
-def scegli(lotti, ora, stato):
+def inizio_nuovi(stato, indice, ora):
+    """Da quando contare i beni nuovi: invio del bollettino precedente (stato.ultimo_invio), altrimenti
+    l'inizio del giorno dell'ultimo bollettino in archivio, altrimenti GIORNI_NUOVO giorni fa."""
+    for v in (stato.get("ultimo_invio"), (indice[0].get("data") + "T00:00:00") if indice else None):
+        try:
+            t = dt.datetime.fromisoformat(v)
+            return t if t.tzinfo else t.replace(tzinfo=ROMA)
+        except Exception:
+            pass
+    return ora - dt.timedelta(days=GIORNI_NUOVO)
+
+
+def scegli(lotti, ora, stato, dal):
     attivi = []
     for l in lotti:
         if l.get("stato") != "attiva":
@@ -123,12 +136,12 @@ def scegli(lotti, ora, stato):
         attivi.append(l)
     usati = set()
 
-    nuovi = [l for l in attivi if pdt(l.get("pubblicata")) and
-             (ora - pdt(l["pubblicata"])) <= dt.timedelta(days=GIORNI_NUOVO)]
+    gia = stato.get("mostrati", {})
+    nuovi = [l for l in attivi if pdt(l.get("pubblicata")) and pdt(l["pubblicata"]) >= dal
+             and str(l["id"]) not in gia]
     nuovi.sort(key=lambda l: pdt(l["pubblicata"]), reverse=True)
     nuovi_tutti_l = list(nuovi)
     nuovi_tutti = len(nuovi)
-    nuovi = nuovi[:MAX_NUOVI]
     usati |= {l["id"] for l in nuovi}
 
     scad = [l for l in attivi if l["id"] not in usati and deposito(l) and
@@ -187,6 +200,25 @@ def riga_scad(d, i):
 <td valign="middle" align="right" style="font-size:14px;font-weight:bold;color:{NAVY};white-space:nowrap">{esc(d["prezzo"])}</td>
 </tr></table></td></tr>'''
 
+CON_FOTO = 45  # oltre questo numero di righe niente miniatura: l'email resta leggera anche nelle settimane piene
+
+
+def riga_nuovo(d, i, foto=True):
+    """Riga compatta (poco HTML: con molti beni l'email deve restare sotto i ~100 KB, oltre Gmail la taglia)."""
+    bg = SOFT if i % 2 == 0 else "#ffffff"
+    f = ('<img src="%s" width="56" height="56" alt="" style="display:block;width:56px;height:56px;object-fit:cover;border:0;border-radius:6px">'
+         % esc(d["foto"])) if d["foto"] and foto else ""
+    if not foto:
+        return (f'<tr><td style="padding:7px 12px;background:{bg};border-top:1px solid {LINE};font-size:14px;line-height:1.35">'
+                f'{link(d, esc(d["titolo"]))} <b style="white-space:nowrap">{esc(d["prezzo"])}</b><br><span style="font-size:12px;'
+                f'color:{INK2}">Trib. {esc(d["tribunale"])} &middot; deposito entro {esc(d["deposito"])}</span></td></tr>')
+    return (f'<tr><td style="padding:8px 10px;background:{bg};border-top:1px solid {LINE}"><table role="presentation" width="100%" '
+            f'cellpadding="0" cellspacing="0"><tr><td width="64" valign="middle">{f}</td><td valign="middle" style="padding:0 8px;'
+            f'font-size:14px;line-height:1.35">{link(d, esc(d["titolo"]))}<br><span style="font-size:12px;color:{INK2}">Trib. '
+            f'{esc(d["tribunale"])} &middot; deposito entro {esc(d["deposito"])}</span></td><td valign="middle" align="right" '
+            f'style="font-size:14px;font-weight:bold;white-space:nowrap">{esc(d["prezzo"])}</td></tr></table></td></tr>')
+
+
 def cella_altro(d):
     return f'''<td width="50%" valign="top" style="padding:0 6px 12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid {LINE};border-radius:12px;border-collapse:separate">
 <tr><td style="padding:0">{foto_cell(d, 262, 110, d["titolo"])}</td></tr>
@@ -203,7 +235,11 @@ def email_html(b, totale, unsub="{{ unsubscribe }}"):
     n, s, a = b["nuovi"], b["scadenze"], b["altri"]
     parti = []
     if n:
-        parti.append(titolo_sez("Nuovi beni") + "".join(card_grande(d) for d in n))
+        parti.append(titolo_sez("Nuovi beni (%d)" % len(n)) + "".join(card_grande(d) for d in n[:MAX_NUOVI]))
+        if len(n) > MAX_NUOVI:
+            parti.append('<tr><td style="padding:0 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
+                         f'style="border:1px solid {LINE};border-radius:12px;border-collapse:separate;overflow:hidden">'
+                         + "".join(riga_nuovo(d, i, foto=i < CON_FOTO) for i, d in enumerate(n[MAX_NUOVI:])) + "</table></td></tr>")
     if s:
         parti.append(titolo_sez("In scadenza nei prossimi giorni") +
                      '<tr><td style="padding:0 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
@@ -218,11 +254,13 @@ def email_html(b, totale, unsub="{{ unsubscribe }}"):
         parti.append(titolo_sez("Altri beni in vendita") +
                      '<tr><td style="padding:0 18px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">'
                      + righe + "</table></td></tr>")
-    mostrati_n = len(n) + sum(1 for d in a if d["nuovo"])
-    intro = ((f"Questa settimana abbiamo pubblicato {b['nuovi_tot']} nuovi beni" +
-              (f": qui sotto trovi i pi\u00f9 recenti. " if b["nuovi_tot"] > mostrati_n else ". ")) if b["nuovi_tot"] else
-             "Questa settimana non ci sono nuovi beni, ma ecco cosa puoi ancora trovare. ")
-    intro += "Qui sotto trovi le prossime scadenze e altri beni ancora in vendita."
+    if b["nuovi_tot"] == 1:
+        intro = "Dall'ultimo bollettino abbiamo pubblicato 1 nuovo bene: lo trovi qui sotto, con le prossime scadenze."
+    elif b["nuovi_tot"]:
+        intro = (f"Dall'ultimo bollettino abbiamo pubblicato {b['nuovi_tot']} nuovi beni: li trovi tutti qui sotto, "
+                 "con le prossime scadenze.")
+    else:
+        intro = "Dall'ultimo bollettino non ci sono nuovi beni: qui sotto trovi le prossime scadenze e altri beni ancora in vendita."
     return f'''<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(b["oggetto"])}</title></head>
 <body style="margin:0;padding:0;background:#eef3f8;font-family:Arial,Helvetica,sans-serif;color:{NAVY}">
@@ -373,7 +411,9 @@ def main():
         print("Dati dei lotti insufficienti o vuoti: non invio nulla.")
         return 1
     stato = carica(STATO, {})
-    nuovi, scad, altri, totale, nuovi_tot = scegli(lotti, ora, stato)
+    dal = inizio_nuovi(stato, indice, ora)
+    nuovi, scad, altri, totale, nuovi_tot = scegli(lotti, ora, stato, dal)
+    print("Beni nuovi contati dal", dal.strftime("%d/%m/%Y %H:%M"))
     if not (nuovi or scad or altri):
         print("Nessun bene da mostrare: non invio.")
         return 0
@@ -390,7 +430,7 @@ def main():
         p.append("altri %d beni" % len(altri))
     oggetto = "Bollettino " + numero + " - Beni all'asta: " + ", ".join(p[:-1]) + (" e " if len(p) > 1 else "") + p[-1]
     b = {"data": oggi, "data_lunga": dl, "numero": numero, "oggetto": oggetto,
-         "anteprima": "Cosa \u00e8 stato pubblicato questa settimana e cosa scade a breve",
+         "anteprima": "Tutti i beni pubblicati dall'ultimo bollettino e cosa scade a breve",
          "titolo_pdf": "Le novit\u00e0 della settimana",
          "nuovi_tot": nuovi_tot,
          "nuovi": [dato(l, ora) for l in nuovi],
@@ -439,6 +479,7 @@ def main():
             m[d["id"]] = oggi
         attivi_id = {str(l.get("id")) for l in lotti}
         stato["mostrati"] = {k: v for k, v in m.items() if k in attivi_id}
+        stato["ultimo_invio"] = ora.isoformat(timespec="seconds")
         salva(STATO, stato)
         return 0
     print("NEWSLETTER_MODE non valida:", MODE)
