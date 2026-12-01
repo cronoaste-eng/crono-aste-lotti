@@ -1,23 +1,6 @@
 {
- "aggiornato": "2026-11-30T23:43:14+01:00",
+ "aggiornato": "2026-12-01T10:01:00+01:00",
  "giorni": [
-  {
-   "giorno": "2026-11-02",
-   "facebook": {
-    "visualizzazioni": 40,
-    "interazioni": 5,
-    "clic": null,
-    "visualizzazioni_profilo": 3,
-    "nuovi_follower": 0
-   },
-   "instagram": {
-    "visualizzazioni": 142,
-    "interazioni": 2,
-    "clic": 0,
-    "visualizzazioni_profilo": 3,
-    "nuovi_follower": 0
-   }
-  },
   {
    "giorno": "2026-11-03",
    "facebook": {
@@ -474,6 +457,23 @@
     "interazioni": 2,
     "clic": 0,
     "visualizzazioni_profilo": 2,
+    "nuovi_follower": 0
+   }
+  },
+  {
+   "giorno": "2026-11-30",
+   "facebook": {
+    "visualizzazioni": 75,
+    "interazioni": 1,
+    "clic": null,
+    "visualizzazioni_profilo": 3,
+    "nuovi_follower": 0
+   },
+   "instagram": {
+    "visualizzazioni": 183,
+    "interazioni": 7,
+    "clic": 0,
+    "visualizzazioni_profilo": 1,
     "nuovi_follower": null
    }
   }
