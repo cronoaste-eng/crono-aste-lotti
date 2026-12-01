@@ -509,6 +509,32 @@ def controlla_sito():
 
 
 # ---------------------------------------------------------------- 9. Brevo
+def nascondi_email(e):
+    """m***@gmail.com: solo il dominio resta leggibile (il report non deve contenere indirizzi)."""
+    u, _, dom = (e or "?").partition("@")
+    return "%s***@%s" % (u[:1], dom or "?")
+
+
+def dettaglio_rimbalzi(h):
+    """Perche' le email non sono arrivate (1 dic: 2 rimbalzi su 2 senza motivo nel report)."""
+    righe = []
+    try:
+        for ev in ("hardBounces", "softBounces", "blocked", "invalid"):
+            st, _, corpo = richiesta("https://api.brevo.com/v3/smtp/statistics/events?limit=20&startDate=%s&endDate=%s&event=%s"
+                                     % (G, G, ev), h)
+            if st != 200:
+                continue
+            for e in json.loads(corpo).get("events", []) or []:
+                ogg = (e.get("subject") or "").strip()
+                righe.append("%s %s: %s%s" % (ev.replace("Bounces", " bounce"), nascondi_email(e.get("email")),
+                                               re.sub(r"[\w.+-]+@[\w-]+(\.[\w-]+)+", lambda m: nascondi_email(m.group(0)),
+                                                      e.get("reason") or "motivo non indicato")[:90],
+                                               (" [" + ogg[:40] + "]") if ogg else ""))
+    except Exception as e:
+        return " (dettaglio non leggibile: %s)" % type(e).__name__
+    return (" | " + " | ".join(righe[:4])) if righe else ""
+
+
 def controlla_brevo():
     chiave = os.environ.get("BREVO_API_KEY", "")
     if not chiave:
@@ -532,6 +558,8 @@ def controlla_brevo():
                 if p.get("creditsType") == "sendLimit" or p.get("type") == "free":
                     credito = "; crediti rimasti %s" % p.get("credits")
         motivo = "email transazionali %d/300, rimbalzi %d, bloccate %d, spam %d%s" % (richieste, rimbalzi, bloccate, spam, credito)
+        if rimbalzi or bloccate:
+            motivo += dettaglio_rimbalzi(h)
         stato = OK
         if richieste >= 270 or spam:
             stato = ERR
