@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-01T11:50:44+00:00",
+ "aggiornato": "2026-12-01T11:51:46+00:00",
  "lotti": [
   {
    "id": "1734051",
@@ -22,17 +22,6 @@
    "stato_asta": "Gara annullata",
    "stato": "conclusa",
    "esito": "senza offerte"
-  },
-  {
-   "id": "1736546",
-   "offerte": 4,
-   "rilanci": 2,
-   "prezzo": 1650.0,
-   "etichetta": "Miglior offerta",
-   "termine": "01/12/2026 13:00",
-   "stato_asta": "Gara aperta - Iscrizioni chiuse",
-   "stato": "attiva",
-   "esito": ""
   },
   {
    "id": "1736549",
@@ -69,9 +58,9 @@
   },
   {
    "id": "1736536",
-   "offerte": 11,
-   "rilanci": 5,
-   "prezzo": 1750.0,
+   "offerte": 13,
+   "rilanci": 7,
+   "prezzo": 1900.0,
    "etichetta": "Miglior offerta",
    "termine": "01/12/2026 13:15",
    "stato_asta": "Gara aperta - Iscrizioni chiuse",
@@ -91,9 +80,9 @@
   },
   {
    "id": "1736538",
-   "offerte": 10,
-   "rilanci": 5,
-   "prezzo": 2250.0,
+   "offerte": 11,
+   "rilanci": 6,
+   "prezzo": 2300.0,
    "etichetta": "Miglior offerta",
    "termine": "01/12/2026 13:15",
    "stato_asta": "Gara aperta - Iscrizioni chiuse",
@@ -105,6 +94,17 @@
    "offerte": 14,
    "rilanci": 7,
    "prezzo": 1150.0,
+   "etichetta": "Miglior offerta",
+   "termine": "01/12/2026 13:15",
+   "stato_asta": "Gara aperta - Iscrizioni chiuse",
+   "stato": "attiva",
+   "esito": ""
+  },
+  {
+   "id": "1736546",
+   "offerte": 5,
+   "rilanci": 3,
+   "prezzo": 1700.0,
    "etichetta": "Miglior offerta",
    "termine": "01/12/2026 13:15",
    "stato_asta": "Gara aperta - Iscrizioni chiuse",
@@ -124,9 +124,9 @@
   },
   {
    "id": "1736550",
-   "offerte": 8,
-   "rilanci": 4,
-   "prezzo": 2200.0,
+   "offerte": 9,
+   "rilanci": 5,
+   "prezzo": 2250.0,
    "etichetta": "Miglior offerta",
    "termine": "01/12/2026 13:15",
    "stato_asta": "Gara aperta - Iscrizioni chiuse",
@@ -135,9 +135,9 @@
   },
   {
    "id": "1736557",
-   "offerte": 5,
-   "rilanci": 3,
-   "prezzo": 4150.0,
+   "offerte": 6,
+   "rilanci": 4,
+   "prezzo": 4200.0,
    "etichetta": "Miglior offerta",
    "termine": "01/12/2026 13:15",
    "stato_asta": "Gara aperta - Iscrizioni chiuse",
