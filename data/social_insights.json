@@ -1,40 +1,6 @@
 {
- "aggiornato": "2026-12-02T08:03:31+01:00",
+ "aggiornato": "2026-12-03T10:00:25+01:00",
  "giorni": [
-  {
-   "giorno": "2026-11-03",
-   "facebook": {
-    "visualizzazioni": 53,
-    "interazioni": 0,
-    "clic": null,
-    "visualizzazioni_profilo": 6,
-    "nuovi_follower": 1
-   },
-   "instagram": {
-    "visualizzazioni": 147,
-    "interazioni": 4,
-    "clic": 0,
-    "visualizzazioni_profilo": 2,
-    "nuovi_follower": 0
-   }
-  },
-  {
-   "giorno": "2026-11-04",
-   "facebook": {
-    "visualizzazioni": 21,
-    "interazioni": 0,
-    "clic": null,
-    "visualizzazioni_profilo": 5,
-    "nuovi_follower": 0
-   },
-   "instagram": {
-    "visualizzazioni": 127,
-    "interazioni": 0,
-    "clic": 0,
-    "visualizzazioni_profilo": 1,
-    "nuovi_follower": 0
-   }
-  },
   {
    "giorno": "2026-11-05",
    "facebook": {
@@ -474,6 +440,40 @@
     "interazioni": 7,
     "clic": 0,
     "visualizzazioni_profilo": 1,
+    "nuovi_follower": 0
+   }
+  },
+  {
+   "giorno": "2026-12-01",
+   "facebook": {
+    "visualizzazioni": 50,
+    "interazioni": 0,
+    "clic": null,
+    "visualizzazioni_profilo": 3,
+    "nuovi_follower": 0
+   },
+   "instagram": {
+    "visualizzazioni": 392,
+    "interazioni": 15,
+    "clic": 0,
+    "visualizzazioni_profilo": 0,
+    "nuovi_follower": 0
+   }
+  },
+  {
+   "giorno": "2026-12-02",
+   "facebook": {
+    "visualizzazioni": 35,
+    "interazioni": 0,
+    "clic": null,
+    "visualizzazioni_profilo": 3,
+    "nuovi_follower": 0
+   },
+   "instagram": {
+    "visualizzazioni": 322,
+    "interazioni": 6,
+    "clic": 0,
+    "visualizzazioni_profilo": 2,
     "nuovi_follower": null
    }
   }
