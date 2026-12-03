@@ -43,9 +43,10 @@ jobs:
           # Avvio affidabile degli altri workflow (i cron di GitHub saltano): si agganciano al ciclo live
           h=$(date -u +%H); g=$(date -u +%u); oggi=$(date -u +%F)
           if [ "$g" -le 5 ] && [ "$h" -ge 7 ] && [ "$h" -le 18 ]; then gh workflow run social.yml -f mode=send || true; fi   # senza mode=send gira in dry e non pubblica
+          if [ "$h" -ge 8 ] && [ "$h" -le 17 ]; then gh workflow run whatsapp.yml -f mode=send || true; fi   # come social.yml: lancio ad ogni giro, lo script e' idempotente (ultimo_invio); un run del cron GitHub fuori finestra non deve bloccare il giorno
           if [ "$h" -ge 8 ] && [ "$h" -le 17 ]; then
-            declare -A ARG=([promemoria.yml]="-f prova=no" [whatsapp.yml]="-f mode=send")   # senza questi i workflow girerebbero in prova/test
-            for w in eventi-telegram.yml promemoria.yml social-insights.yml whatsapp.yml; do
+            declare -A ARG=([promemoria.yml]="-f prova=no")   # senza questo il workflow girerebbe in prova
+            for w in eventi-telegram.yml promemoria.yml social-insights.yml; do
               # statistiche social: un run fallito non conta (si riprova al ciclo dopo); promemoria e Telegram: qualsiasi run conta (niente doppi invii)
               [ "$w" = "social-insights.yml" ] && [ "$h" -lt 9 ] && continue   # prima delle 09 UTC il giorno di Meta non e' ancora chiuso
               f='length'; [ "$w" = "social-insights.yml" ] && f='[.[]|select(.conclusion!="failure")]|length'
