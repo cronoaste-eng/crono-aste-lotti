@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-03T09:51:57+00:00",
+ "aggiornato": "2026-12-03T10:51:46+00:00",
  "lotti": [
   {
    "id": "1738428",
@@ -5884,6 +5884,46 @@
    "storico_letto": true
   },
   {
+   "id": "1763636",
+   "titolo": "L’imbarcazione risulta essere posta in secca su cavalletti in zona cantiere, senza copertura,...",
+   "tribunale": "Siracusa",
+   "procedura": "1432/2024",
+   "tipo": "Asincrona telematica",
+   "prezzo": 117150.0,
+   "etichetta": "Prezzo base",
+   "inizio": "26/01/2027 12:00",
+   "termine": "02/02/2027 12:00",
+   "stato": "attiva",
+   "esito": "",
+   "foto": "https://d3h8bn4njg0vla.cloudfront.net/01/83/82/19/0183821944.png",
+   "url": "https://cronoaste.fallcoaste.it/vendita/l-imbarcazione-risulta-essere-posta-in-secca-su-cavalletti-in-zona-cantiere-senza-copertura-alladata-della-ricognizione-29-10-1763636.html",
+   "cloud_pubblicata": "03/12/2026 11:50",
+   "prezzo_minimo": null,
+   "termine_carta": "25/01/2027 13:00",
+   "termine_bonifico": "25/01/2027 13:00",
+   "pubblicata": "03/12/2026 11:29",
+   "lotto": "Lotto unico",
+   "prezzo_base": 117150.0,
+   "offerte": 0,
+   "rilanci": 0,
+   "stato_asta": "Gara non avviata - Iscrizioni aperte",
+   "stato_asta_il": null,
+   "avviso_gara": null,
+   "tipo_evento": null,
+   "data_evento": null,
+   "nota_evento": null,
+   "storico_letto": true,
+   "genere": "MOBILI",
+   "categoria": "NAUTICA",
+   "beni_tipologie": [
+    "NAUTICA"
+   ],
+   "pvp_pubblicata": "03/12/2026 11:29",
+   "valore_stima": null,
+   "canali_controllati_il": "03/12/2026 11:50",
+   "dett": true
+  },
+  {
    "id": "1763142",
    "titolo": "Albero di ulivo di circa 30 anni. L'esemplare viene venduto nello stato in cui si trova (pianta...",
    "tribunale": "Catania",
@@ -6223,25 +6263,25 @@
    "termine_bonifico": "25/01/2027 13:00",
    "pubblicata": "03/12/2026 10:02",
    "lotto": "Lotto unico",
+   "dett": true,
    "prezzo_base": 112500.0,
    "offerte": 0,
    "rilanci": 0,
    "stato_asta": "Gara non avviata - Iscrizioni aperte",
    "stato_asta_il": null,
    "avviso_gara": null,
-   "tipo_evento": null,
-   "data_evento": null,
-   "nota_evento": null,
-   "storico_letto": true,
    "genere": "MOBILI",
    "categoria": "NAUTICA",
    "beni_tipologie": [
     "NAUTICA"
    ],
    "pvp_pubblicata": "03/12/2026 10:02",
-   "valore_stima": null,
    "canali_controllati_il": "03/12/2026 10:50",
-   "dett": true
+   "valore_stima": null,
+   "tipo_evento": null,
+   "data_evento": null,
+   "nota_evento": null,
+   "storico_letto": true
   },
   {
    "id": "1760747",
