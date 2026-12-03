@@ -351,7 +351,7 @@ def pdf_a4(b, totale, path):
     if b["altri"]:
         st += [Paragraph("Altri beni in vendita", s_h), tabella(b["altri"])]
     st += [Spacer(1, 6),
-           Paragraph("Dati aggiornati al %s. Prezzi e termini possono cambiare: per i beni ancora in vendita consulta %s "
+           Paragraph("Dati aggiornati al %s. Per i beni ancora in vendita consulta %s "
                      "(tutti i %d beni)." % (b["data_lunga"], esc(VETRINA), totale), s_f)]
     SimpleDocTemplate(path, pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm, topMargin=11 * mm, bottomMargin=15 * mm,
                       title="Bollettino Crono Aste " + b["data"], author="Crono Aste").build(st, onFirstPage=piede, onLaterPages=piede)
