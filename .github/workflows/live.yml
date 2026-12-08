@@ -36,7 +36,7 @@ jobs:
             python check_pubblici.py --solo-live || { git checkout -- data/live.json; echo "ATTENZIONE: campi riservati in live.json, non salvo questo giro"; sleep 40; continue; }
             if [ "$rc" -eq 3 ]; then fuori=1; break; fi
             git add data/live.json || true
-            git diff --staged --quiet || (git commit -q -m "Live" && (git push -q || (git pull -q --rebase -X theirs && git push -q)))
+            git diff --staged --quiet || (git commit -q -m "Live" && (git push -q || (git pull -q --rebase -X theirs && git push -q))) || echo "ATTENZIONE: salvataggio rifiutato da GitHub, riprovo al prossimo giro"
             sleep 40
             git pull -q --rebase -X theirs || true   # dati freschi di lotti.json / archivio.json
           done
