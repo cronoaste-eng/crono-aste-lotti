@@ -408,6 +408,8 @@ def controlla_telegram():
         esito("Telegram canale", ERR, motivo + "; %d invii non riusciti" % errori)
     elif FERIALE and attesa > 2 and mandati == 0:
         esito("Telegram canale", ERR, motivo + " e nessun invio")
+    elif not FERIALE:  # sabato e domenica il canale non invia: i beni in coda aspettano lunedi' (falsi allarmi 5-6 dic)
+        esito("Telegram canale", OK, motivo + (" (nel fine settimana il canale non invia)" if attesa else ""))
     elif attesa > 10:
         esito("Telegram canale", ATT, motivo + " (arretrato: fino a 6 per giro dello scraper, prima i piu' urgenti)")
     else:
