@@ -34,4 +34,5 @@ jobs:
           SENDER_EMAIL: ${{ vars.SENDER_EMAIL }}
           SENDER_NAME: ${{ vars.SENDER_NAME }}
           NOTIFY_EMAIL: ${{ vars.NOTIFY_EMAIL }}
+          CHIAVE_ISCRITTI: ${{ secrets.CHIAVE_ISCRITTI }}
         run: python3 notifica_iscritti.py
