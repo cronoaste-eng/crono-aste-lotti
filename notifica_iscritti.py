@@ -13,6 +13,8 @@ SENDER = os.environ.get("SENDER_EMAIL") or "newsletter@cronoaste.it"
 SENDER_NAME = os.environ.get("SENDER_NAME") or "Crono Aste"
 TO = os.environ.get("NOTIFY_EMAIL") or "cronoaste@gmail.com"
 STATO = os.path.join("state", "iscritti.json")
+CHIAVE_ISCRITTI = os.environ.get("CHIAVE_ISCRITTI", "")
+URL_NUMERO = "https://cronoaste.cloud/api/iscritti"
 
 
 def api(method, path, body=None):
@@ -65,6 +67,20 @@ def invia(nuovi, tutti):
     })
 
 
+def manda_numero(n):
+    """Manda al sito (privato, con chiave) SOLO il numero degli iscritti, per il Gestionale. Un errore qui non ferma nulla."""
+    if not CHIAVE_ISCRITTI or n < 1:
+        return
+    try:
+        req = urllib.request.Request(
+            URL_NUMERO, data=json.dumps({"iscritti": n}).encode(), method="POST",
+            headers={"content-type": "application/json", "x-chiave-iscritti": CHIAVE_ISCRITTI, "user-agent": "cronoaste-iscritti"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            print("Numero iscritti inviato al sito (%d): HTTP %s" % (n, r.status))
+    except Exception as e:  # noqa: BLE001
+        print("Numero iscritti NON inviato al sito: %s" % e)
+
+
 def main():
     if not KEY:
         print("Manca BREVO_API_KEY")
@@ -86,6 +102,7 @@ def main():
     os.makedirs("state", exist_ok=True)
     with open(STATO, "w") as f:
         json.dump({"email": tutti, "aggiornato": datetime.utcnow().isoformat()}, f)
+    manda_numero(len(tutti))
     return 0
 
 
