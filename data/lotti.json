@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-08T10:52:25+00:00",
+ "aggiornato": "2026-12-09T14:51:58+00:00",
  "lotti": [
   {
    "id": "1730387",
@@ -5342,6 +5342,46 @@
    "storico_letto": true
   },
   {
+   "id": "1765461",
+   "titolo": "La composizione del lotto è eterogenea e comprende scaffalature, mobili, arredi, etichette ele...",
+   "tribunale": "Siracusa",
+   "procedura": "46/2025",
+   "tipo": "Asincrona telematica",
+   "prezzo": 22921.88,
+   "etichetta": "Prezzo base",
+   "inizio": "12/01/2027 12:00",
+   "termine": "14/01/2027 12:00",
+   "stato": "attiva",
+   "esito": "",
+   "foto": "https://d3h8bn4njg0vla.cloudfront.net/01/84/07/18/0184071868.jpg",
+   "url": "https://cronoaste.fallcoaste.it/vendita/la-composizione-del-lotto-e-eterogenea-e-comprende-scaffalature-mobili-arredi-etichette-elettroniche-insegne-materiali-elettrici-e-vari-costituenti-1765461.html",
+   "cloud_pubblicata": "09/12/2026 15:50",
+   "prezzo_minimo": 17191.41,
+   "termine_carta": "11/01/2027 13:00",
+   "termine_bonifico": "11/01/2027 13:00",
+   "pubblicata": "09/12/2026 15:09",
+   "lotto": "Lotto 1",
+   "prezzo_base": 22921.88,
+   "offerte": 0,
+   "rilanci": 0,
+   "stato_asta": "Gara non avviata - Iscrizioni aperte",
+   "stato_asta_il": null,
+   "avviso_gara": null,
+   "tipo_evento": null,
+   "data_evento": null,
+   "nota_evento": null,
+   "storico_letto": true,
+   "genere": "MOBILI",
+   "categoria": "ARREDAMENTO ED ELETTRODOMESTICI",
+   "beni_tipologie": [
+    "ARREDAMENTO ED ELETTRODOMESTICI"
+   ],
+   "pvp_pubblicata": "09/12/2026 15:09",
+   "valore_stima": null,
+   "canali_controllati_il": "09/12/2026 15:50",
+   "dett": true
+  },
+  {
    "id": "1758428",
    "titolo": "Autoveicolo, marca Audi, Q3, Tg. EK****, immatricolata 10/11/2011, cilindrata 1968, Kw 130, K.m...",
    "tribunale": "Siracusa",
@@ -7563,25 +7603,25 @@
    "termine_bonifico": "23/02/2027 23:59",
    "pubblicata": "08/12/2026 11:39",
    "lotto": "Lotto 2",
+   "dett": true,
    "prezzo_base": 428000.0,
    "offerte": 0,
    "rilanci": 0,
    "stato_asta": "Gara non avviata - Iscrizioni aperte",
    "stato_asta_il": null,
    "avviso_gara": null,
-   "tipo_evento": null,
-   "data_evento": null,
-   "nota_evento": null,
-   "storico_letto": true,
    "genere": "IMMOBILI",
    "categoria": "IMMOBILE COMMERCIALE",
    "beni_tipologie": [
     "IMMOBILE COMMERCIALE"
    ],
    "pvp_pubblicata": "08/12/2026 11:39",
-   "valore_stima": null,
    "canali_controllati_il": "08/12/2026 11:50",
-   "dett": true
+   "valore_stima": null,
+   "tipo_evento": null,
+   "data_evento": null,
+   "nota_evento": null,
+   "storico_letto": true
   },
   {
    "id": "1749107",
