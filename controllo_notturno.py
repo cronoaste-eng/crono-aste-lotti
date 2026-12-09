@@ -193,8 +193,13 @@ def file_al(percorso, quando):
 
 
 def commit_nel_giorno(percorso):
-    c = gh("repos/%s/commits?path=%s&since=%s&until=%s&per_page=100" % (REPO, percorso, z(INIZIO), z(FINE)))
-    return [iso(x["commit"]["committer"]["date"]) for x in c]
+    out = []
+    for pagina in (1, 2, 3):
+        c = gh("repos/%s/commits?path=%s&since=%s&until=%s&per_page=100&page=%d" % (REPO, percorso, z(INIZIO), z(FINE), pagina))
+        out += [iso(x["commit"]["committer"]["date"]) for x in c]
+        if len(c) < 100:
+            break
+    return out
 
 
 # ---------------------------------------------------------------- 1. live
@@ -232,7 +237,17 @@ def controlla_live():
     if not c:
         esito("live.json", ERR, "mai aggiornato nel giorno")
     else:
-        esito("live.json", OK, "%d aggiornamenti, ultimo %s" % (len(c), ora_roma(max(c))))
+        # 8 dic: un salvataggio rifiutato da GitHub non ferma piu' il ciclo ne' manda email: un blocco dopo il primo
+        # aggiornamento si vede solo qui. Buco = piu' di 45 min senza un aggiornamento tra le 7 e le 21 (ora di Roma).
+        punti = [finestra_a] + sorted(t for t in c if finestra_a <= t <= finestra_b) + [finestra_b]
+        fermi = [(a, b) for a, b in zip(punti, punti[1:]) if (b - a).total_seconds() > 2700]
+        base = "%d aggiornamenti, ultimo %s" % (len(c), ora_roma(max(c)))
+        if fermi:
+            lungo = max((b - a).total_seconds() for a, b in fermi) > 7200
+            esito("live.json", ERR if lungo else ATT,
+                  base + "; fermo (nessun aggiornamento): " + ", ".join("%s-%s" % (ora_roma(a), ora_roma(b)) for a, b in fermi[:4]))
+        else:
+            esito("live.json", OK, base + ", nessun buco >45 min tra 7 e 21")
     # Worker avvio-workflows: lanci del live col token di cronoaste-eng
     if worker:
         esito("Worker avvio-workflows", OK, "%d lanci del live (ultimo %s)" % (len(worker), ora_roma(max(iso(r["created_at"]) for r in worker))))
