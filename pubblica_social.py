@@ -51,6 +51,7 @@ GRAPH_IG = "https://graph.instagram.com"
 PIATTAFORMA = "https://cronoaste.fallcoaste.it"
 SITO_BENI = "https://cronoaste.cloud/beni-in-vendita/?utm_source=facebook&utm_medium=social&utm_campaign=bene_nuovo"
 RINNOVO_GIORNI = 30   # il token Instagram dura 60 giorni: lo rinnoviamo dopo 30
+MAX_TENTATIVI_IG = 5  # oltre questi tentativi il recupero Instagram si arrende
 
 
 def carica(path):
@@ -248,6 +249,48 @@ def pubblica_instagram(url_img, testo, token):
     return p.json().get("id")
 
 
+def url_foto(foto_id, token):
+    r = requests.get("%s/%s" % (GRAPH_FB, foto_id), params={"fields": "images", "access_token": token}, timeout=30)
+    if not r.ok:
+        raise RuntimeError("Facebook (immagine): " + errore_api(r))
+    imgs = r.json().get("images") or []
+    return imgs[0]["source"] if imgs else ""
+
+
+def recupera_instagram(registro, attivi, token_ig, adesso):
+    """Un bene uscito su Facebook ma non su Instagram per un errore passeggero di Meta (10 dic: bene 1765491,
+    'Media ID is not available') viene riprovato nei run successivi: un bene per esecuzione, solo se e' ancora
+    tra i lotti attivi, entro 72 ore dal post Facebook e per un numero limitato di tentativi. Restituisce True
+    se il registro e' stato modificato (va risalvato)."""
+    if not token_ig:
+        return False
+    for v in registro:
+        if not (v.get("facebook") and not v.get("instagram") and v.get("foto_id")):
+            continue
+        if (v.get("ig_tentativi") or 0) >= MAX_TENTATIVI_IG:
+            continue
+        try:
+            ore = (adesso - datetime.fromisoformat(v["facebook"])).total_seconds() / 3600
+        except (ValueError, TypeError):
+            ore = 999
+        if ore > 72 or v["id"] not in attivi:
+            continue
+        l = attivi[v["id"]]
+        l["titolo"] = titolo_completo(l)
+        try:
+            url_img = url_foto(v["foto_id"], FB_TOKEN)
+            if not url_img:
+                raise RuntimeError("immagine Facebook non trovata")
+            post = pubblica_instagram(url_img, didascalia(l, True), token_ig)
+            v["instagram"] = adesso.isoformat(timespec="seconds")
+            print("Instagram ok (recupero): bene %s (post %s)." % (v["id"], post))
+        except Exception as e:  # noqa: BLE001
+            v["ig_tentativi"] = (v.get("ig_tentativi") or 0) + 1
+            print("ATTENZIONE recupero Instagram, bene %s (tentativo %d): %s" % (v["id"], v["ig_tentativi"], e), file=sys.stderr)
+        return True
+    return False
+
+
 def pubblica_storia_facebook(img_path):
     """Storia sulla Pagina: foto caricata senza pubblicarla sul diario, poi trasformata in Storia. Restituisce l'indirizzo dell'immagine."""
     with open(img_path, "rb") as f:
@@ -330,6 +373,7 @@ def main():
     if not lotti:
         print("Nessun lotto attivo letto: non faccio nulla.")
         return 0
+    attivi = {l["id"]: l for l in lotti}
     stato = carica(STATO)
     if stato is None:
         print("Primo avvio: segno come visti %d beni, nessuna pubblicazione." % len(lotti))
@@ -347,6 +391,10 @@ def main():
     # Lo stato in cache non si salva se il run fallisce (24 nov: lotti 31 e 32 ripubblicati).
     # Il registro data/social_log.json invece si salva sempre: un bene gia' uscito su Facebook non si ripubblica.
     registro_prec = carica(REGISTRO) or []
+    if MODE in ("uno", "send"):
+        if recupera_instagram(registro_prec, attivi, rinnova_token(stato), adesso):
+            REGISTRO.parent.mkdir(exist_ok=True)
+            REGISTRO.write_text(json.dumps(registro_prec, ensure_ascii=False, indent=1), encoding="utf-8")
     visti |= {str(v.get("id")) for v in registro_prec if v.get("id") and v.get("facebook")}
     nuovi = [l for l in lotti if l["id"] not in visti]
     if MODE in ("uno", "storia"):
@@ -385,7 +433,7 @@ def main():
             break  # nulla pubblicato: riproveremo alla prossima esecuzione
         print("Facebook ok: bene %s (foto %s)." % (l["id"], foto_id))
         voce = {"id": l["id"], "titolo": l.get("titolo"), "tribunale": l.get("tribunale"), "asta": l.get("inizio"),
-                "facebook": adesso.isoformat(timespec="seconds"), "instagram": None}
+                "facebook": adesso.isoformat(timespec="seconds"), "instagram": None, "foto_id": foto_id}
         registro.append(voce)
         visti.add(l["id"])  # su Facebook e' uscito: non lo ripubblichiamo mai piu'
         stato.setdefault("giorni", {})[oggi] = stato.get("giorni", {}).get(oggi, 0) + 1
