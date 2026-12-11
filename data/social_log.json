@@ -1677,7 +1677,7 @@
   "tribunale": "Siracusa",
   "asta": "12/01/2027 12:00",
   "facebook": "2026-12-10T09:35:42+01:00",
-  "instagram": null,
+  "instagram": "2026-12-11T09:38:00+01:00",
   "foto_id": "1642110171292102"
  },
  {
@@ -1727,5 +1727,23 @@
   "asta": "12/01/2027 12:00",
   "facebook": "2026-12-11T09:10:36+01:00",
   "instagram": "2026-12-11T09:10:36+01:00"
+ },
+ {
+  "id": "1765548",
+  "titolo": "Piano cottura Glem 4 fuochi",
+  "tribunale": "Siracusa",
+  "asta": "12/01/2027 12:00",
+  "facebook": "2026-12-11T09:38:00+01:00",
+  "instagram": "2026-12-11T09:38:00+01:00",
+  "foto_id": "1643255374510915"
+ },
+ {
+  "id": "1765550",
+  "titolo": "BEKO model hii64210mt piano cottura induzione 4 fuochi",
+  "tribunale": "Siracusa",
+  "asta": "12/01/2027 12:00",
+  "facebook": "2026-12-11T09:38:00+01:00",
+  "instagram": "2026-12-11T09:38:00+01:00",
+  "foto_id": "1643255597844226"
  }
 ]
