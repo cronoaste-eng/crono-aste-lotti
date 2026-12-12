@@ -129,7 +129,7 @@ def simili(s, schede, quante=4):
     def ordine(x):
         return (s['proposte'].index(x['id']) if x['id'] in s['proposte'] else 999, not tipi & set(x['tipi']),
                 x['genere'] != s['genere'], x['tribunale'] != s['tribunale'], quando(x['scade']))
-    return [{'via': x['via'], 'titolo': x['titolo'], 'prezzo': x['prezzo'], 'foto': (x['foto'] or [''])[0],
+    return [{'via': x['via'], 'titolo': x['titolo'], 'prezzo': x['prezzo'], 'foto': x.get('mini') or (x['foto'] or [''])[0],
              'tribunale': x['tribunale'], 'scade': x['scade']}
             for x in sorted(filter(buona, schede), key=ordine)[:quante]]
 
@@ -167,6 +167,7 @@ def main():
                 if not vecchia or vecchia.get('chiusa'):
                     continue
             time.sleep(0.3)
+        vecchia['mini'] = l.get('foto') or ''  # miniatura leggera per le "Vendite simili"
         schede.append(vecchia)
     for s in schede:
         s['simili'] = simili(s, schede)
