@@ -1,23 +1,6 @@
 {
- "aggiornato": "2026-12-11T03:44:47+01:00",
+ "aggiornato": "2026-12-12T03:36:51+01:00",
  "giorni": [
-  {
-   "giorno": "2026-11-12",
-   "facebook": {
-    "visualizzazioni": 31,
-    "interazioni": 0,
-    "clic": null,
-    "visualizzazioni_profilo": 4,
-    "nuovi_follower": 0
-   },
-   "instagram": {
-    "visualizzazioni": 449,
-    "interazioni": 31,
-    "clic": 0,
-    "visualizzazioni_profilo": 1,
-    "nuovi_follower": 0
-   }
-  },
   {
    "giorno": "2026-11-13",
    "facebook": {
@@ -29,7 +12,7 @@
    },
    "instagram": {
     "visualizzazioni": 448,
-    "interazioni": 18,
+    "interazioni": 22,
     "clic": 0,
     "visualizzazioni_profilo": 1,
     "nuovi_follower": 0
@@ -80,7 +63,7 @@
    },
    "instagram": {
     "visualizzazioni": 335,
-    "interazioni": 6,
+    "interazioni": 7,
     "clic": 0,
     "visualizzazioni_profilo": 2,
     "nuovi_follower": 0
@@ -114,7 +97,7 @@
    },
    "instagram": {
     "visualizzazioni": 316,
-    "interazioni": 5,
+    "interazioni": 12,
     "clic": 0,
     "visualizzazioni_profilo": 2,
     "nuovi_follower": 0
@@ -267,7 +250,7 @@
    },
    "instagram": {
     "visualizzazioni": 300,
-    "interazioni": 8,
+    "interazioni": 6,
     "clic": 0,
     "visualizzazioni_profilo": 2,
     "nuovi_follower": 0
@@ -437,7 +420,7 @@
    },
    "instagram": {
     "visualizzazioni": 356,
-    "interazioni": 7,
+    "interazioni": 5,
     "clic": 0,
     "visualizzazioni_profilo": 1,
     "nuovi_follower": 0
@@ -472,6 +455,23 @@
    "instagram": {
     "visualizzazioni": 445,
     "interazioni": 9,
+    "clic": 0,
+    "visualizzazioni_profilo": 0,
+    "nuovi_follower": 0
+   }
+  },
+  {
+   "giorno": "2026-12-10",
+   "facebook": {
+    "visualizzazioni": 4,
+    "interazioni": 0,
+    "clic": null,
+    "visualizzazioni_profilo": 0,
+    "nuovi_follower": 0
+   },
+   "instagram": {
+    "visualizzazioni": 370,
+    "interazioni": 6,
     "clic": 0,
     "visualizzazioni_profilo": 0,
     "nuovi_follower": null
