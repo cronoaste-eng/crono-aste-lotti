@@ -374,19 +374,20 @@ def controlla_social():
         return n
     fb, ig = del_giorno("facebook"), del_giorno("instagram")
     runs = [r for r in run_del_giorno("social.yml") if r.get("conclusion") in ("success", "failure")]
-    errori, in_attesa, send = 0, None, 0
+    errori, in_attesa, send, recuperi = 0, None, 0, 0
     for r in runs:
         t = log_run(r)
         if "SOCIAL_MODE: send" in t:
             send += 1
         errori += len(re.findall(r"^ERRORE (Facebook|Instagram)", t, re.M))
+        recuperi += len(re.findall(r"^Instagram ok \(recupero\)", t, re.M))
         m = re.findall(r"^Beni nuovi: (\d+); oggi gia' pubblicati: (\d+); questa volta: (\d+)", t, re.M)
         if m:
             in_attesa = int(m[-1][0])
-    motivo = "FB %d, IG %d post; %d run (send %d)" % (fb, ig, len(runs), send)
+    motivo = "FB %d, IG %d post; %d run (send %d)" % (fb, ig, len(runs), send) + ("; %d di recupero" % recuperi if recuperi else "")
     if doppi:
         esito("Social FB/IG", ERR, motivo + "; doppioni nel registro: " + ", ".join(doppi[:5]))
-    elif fb > 8 or ig > 8:
+    elif fb > 8 or (ig - recuperi) > 8:
         esito("Social FB/IG", ERR, motivo + "; superato il tetto di 8")
     elif not FERIALE:
         esito("Social FB/IG", OK if fb == 0 else ATT, motivo + " (giorno festivo: non previsto)")
@@ -394,7 +395,7 @@ def controlla_social():
         esito("Social FB/IG", ERR, motivo + "; %d beni in attesa ma nessun post" % in_attesa)
     elif fb == 0 and not runs:
         esito("Social FB/IG", ERR, motivo + "; il workflow non e' mai partito")
-    elif errori or fb != ig:
+    elif errori or fb != (ig - recuperi):
         esito("Social FB/IG", ATT, motivo + ("; %d errori nei log" % errori if errori else "; FB e IG diversi"))
     else:
         esito("Social FB/IG", OK, motivo + ("; in attesa %d" % in_attesa if in_attesa else ""))
@@ -413,16 +414,23 @@ def controlla_telegram():
     attivi = {str(l.get("id")) for l in (lotti or {}).get("lotti", [])}
     attesa = len(attivi - set_fine)
     errori = 0
+    visti_in_orario = 0
     for r in run_del_giorno("aggiorna.yml"):
         if r.get("conclusion") in ("success", "failure"):
-            pass  # i log orari sono tanti: si contano solo gli errori dei run falliti
+            t = log_run(r)
+            m = re.search(r"Telegram: (\d+) beni nuovi \(questa volta", t)
+            if m:
+                visti_in_orario = max(visti_in_orario, int(m.group(1)))
         if r.get("conclusion") == "failure":
             errori += len(re.findall(r"Invio non riuscito", log_run(r)))
     motivo = "canale: %d beni nuovi inviati" % mandati + ("; %d in attesa" % attesa if attesa else "")
     if errori:
         esito("Telegram canale", ERR, motivo + "; %d invii non riusciti" % errori)
-    elif FERIALE and attesa > 2 and mandati == 0:
+    elif FERIALE and attesa > 2 and mandati == 0 and visti_in_orario:
         esito("Telegram canale", ERR, motivo + " e nessun invio")
+    elif FERIALE and attesa > 2 and mandati == 0:
+        # i beni sono arrivati fuori dall'orario 9-19 (script esce prima di leggere i lotti): aspettano domani, non e' un guasto
+        esito("Telegram canale", ATT, motivo + " (arrivati fuori orario: aspettano domani)")
     elif not FERIALE:  # sabato e domenica il canale non invia: i beni in coda aspettano lunedi' (falsi allarmi 5-6 dic)
         esito("Telegram canale", OK, motivo + (" (nel fine settimana il canale non invia)" if attesa else ""))
     elif attesa > 10:
