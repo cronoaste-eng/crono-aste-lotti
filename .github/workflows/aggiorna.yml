@@ -39,3 +39,13 @@ jobs:
           git add data/lotti.json data/archivio.json data/visite.json || true
           git add data/inviati.json || true
           git diff --staged --quiet || (git commit -m "Aggiorna lotti" && (git push || (git pull --rebase -X theirs && git push)))
+      - name: Pagine dei beni (dati per il sito)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 6
+        run: |
+          git pull --rebase -X theirs || true
+          python raccogli.py data/beni --lotti data/lotti.json
+          python check_pubblici.py
+          git add data/beni
+          git diff --staged --quiet || (git commit -m "Pagine dei beni" && (git push || (git pull --rebase -X theirs && git push)))
