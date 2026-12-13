@@ -152,6 +152,14 @@ def hashtag(l):
     return " ".join(tag)
 
 
+def pagina_bene(l, fonte):
+    """Indirizzo della pagina del bene su cronoaste.cloud; se la pagina non c'e' ancora, la piattaforma."""
+    s = carica(LOTTI.parent / "beni" / ("%s.json" % l.get("id")))
+    if s and s.get("via") and not s.get("chiusa"):
+        return "https://cronoaste.cloud%s?utm_source=%s&utm_medium=social&utm_campaign=bene_nuovo" % (s["via"], fonte)
+    return l.get("url") or PIATTAFORMA
+
+
 def didascalia(l, instagram):
     min_ = l.get("prezzo_minimo")
     prezzo = min_ if min_ is not None else l.get("prezzo")
@@ -189,7 +197,7 @@ def didascalia(l, instagram):
         righe.append("Dettagli e offerte: link in bio")
         righe.append(hashtag(l))
     else:
-        righe.append("Vedi il bene e partecipa: %s" % (l.get("url") or PIATTAFORMA))
+        righe.append("Vedi il bene e partecipa: %s" % pagina_bene(l, "facebook"))
         righe.append("")
         righe.append("Tutti i beni in vendita: %s" % SITO_BENI)
     return "\n".join(righe)
