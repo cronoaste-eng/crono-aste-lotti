@@ -64,6 +64,14 @@ def deposito(l):
     return f"Deposito offerte entro: {d}" if d else ""
 
 
+def pagina_bene(l, fonte):
+    """Indirizzo della pagina del bene su cronoaste.cloud; se la pagina non c'e' ancora, la piattaforma."""
+    s = carica(DATA / "beni" / ("%s.json" % l.get("id")))
+    if s and s.get("via") and not s.get("chiusa"):
+        return "https://cronoaste.cloud%s?utm_source=%s&utm_medium=social&utm_campaign=bene_nuovo" % (s["via"], fonte)
+    return l.get("url") or PIATTAFORMA
+
+
 def testo(l):
     e = html.escape
     min_ = l.get("prezzo_minimo")
@@ -85,7 +93,7 @@ def testo(l):
     dep = deposito(l)
     if dep:
         righe.append(e(dep))
-    url = l.get("url") or PIATTAFORMA
+    url = pagina_bene(l, "telegram")
     righe.append(f'<a href="{e(url, quote=True)}">Vedi il bene e partecipa</a>')
     return "\n".join(righe)[:1000]
 
