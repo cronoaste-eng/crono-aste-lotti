@@ -163,15 +163,25 @@ def scegli(lotti, ora, stato, dal):
 # ---------- email ----------
 def foto_cell(d, w, h, alt):
     if d["foto"]:
-        return ('<img src="%s" width="%d" height="%d" alt="%s" style="display:block;width:%dpx;height:%dpx;'
+        # le foto grandi si adattano allo schermo: con larghezza fissa l'email sul telefono usciva a destra
+        larg = "width:100%%;max-width:%dpx" % w if w > 100 else "width:%dpx" % w
+        return ('<img src="%s" width="%d" height="%d" alt="%s" style="display:block;%s;height:%dpx;'
                 'object-fit:cover;border:0;border-radius:8px;background:#eaf2fa">'
-                % (esc(d["foto"]), w, h, esc(alt), w, h))
+                % (esc(d["foto"]), w, h, esc(alt), larg, h))
     return ('<div style="width:%dpx;height:%dpx;border-radius:8px;background:#eaf2fa;'
             'text-align:center;line-height:%dpx;color:#8aa4c4;font-size:12px">Foto non disponibile</div>' % (w, h, h))
 
+def pagina_bene(d):
+    """Indirizzo della pagina del bene su cronoaste.cloud; se la pagina non c'e' ancora, la piattaforma."""
+    s = carica(os.path.join(os.path.dirname(LOTTI), "beni", "%s.json" % d.get("id")), None)
+    if s and s.get("via") and not s.get("chiusa"):
+        return "https://cronoaste.cloud%s?utm_source=bollettino&utm_medium=email&utm_campaign=bollettino" % s["via"]
+    return d["url"]
+
 def link(d, testo):
-    if d["url"]:
-        return '<a href="%s" style="color:%s;text-decoration:none">%s</a>' % (esc(d["url"]), NAVY, testo)
+    u = pagina_bene(d)
+    if u:
+        return '<a href="%s" style="color:%s;text-decoration:none">%s</a>' % (esc(u), NAVY, testo)
     return testo
 
 def badge_nuovo():
@@ -277,7 +287,7 @@ def email_html(b, totale, unsub="{{ unsubscribe }}"):
 <tr><td style="background:{SOFT};padding:18px 24px;font-size:12px;line-height:1.7;color:{INK2};text-align:center;border-radius:0 0 12px 12px">
 Ricevi questa email perch\u00e9 ti sei iscritto alla newsletter di Crono Aste.<br>
 Crono Aste S.r.l. Unipersonale &middot; {esc(SEDE)} &middot; P.IVA {esc(PIVA)}<br>
-<a href="{unsub}" style="color:{INK2}">Annulla l'iscrizione</a> &middot; <a href="{esc(VETRINA)}" style="color:{INK2}">Privacy Policy</a></td></tr>
+<a href="{unsub}" style="color:{INK2}">Annulla l'iscrizione</a> &middot; <a href="https://cronoaste.cloud/privacy-policy/" style="color:{INK2}">Privacy Policy</a></td></tr>
 </table></td></tr></table></body></html>'''
 
 
