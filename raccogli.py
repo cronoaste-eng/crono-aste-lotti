@@ -105,7 +105,8 @@ def scheda(l):
     return {
         'id': l['id'], 'via': '/beni/%s-%s/' % (slug(titolo), l['id']), 'titolo': titolo,
         'titolo_breve': corto(testo or titolo, 55), 'testo': testo,
-        'tribunale': l.get('tribunale') or '', 'procedura': l.get('procedura') or '',
+        'tribunale': l.get('tribunale') or valore(r, 'Tribunale:'), 'procedura': l.get('procedura') or valore(r, 'Procedura n.:'),
+        'rito': valore(r, 'Tipo procedura:'),
         'lotto': l.get('lotto') or 'Lotto unico', 'tipo': l.get('tipo') or '', 'url': l['url'],
         'prezzo': minimo if minimo is not None else l.get('prezzo'),
         'prezzo_nome': 'Offerta minima' if minimo is not None else 'Prezzo base',
@@ -154,6 +155,8 @@ def main():
     scadute = sorted((v for v in vecchie.values() if not v.get('chiusa')
                       and datetime.datetime.now() - datetime.datetime.fromisoformat(v['letto']) >= max_eta), key=lambda v: v['letto'])
     da_rinfrescare = {v['id'] for v in scadute[:riletture]}
+    # 'rito' aggiunto il 13 dic: le pagine che non l'hanno ancora si rileggono, 80 a giro per stare nei tempi
+    da_rinfrescare |= set([v['id'] for v in vecchie.values() if not v.get('chiusa') and 'rito' not in v][:80])
     schede, errori = [], []
     for l in attivi:
         vecchia = vecchie.get(l['id'])
