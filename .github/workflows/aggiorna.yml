@@ -25,19 +25,12 @@ jobs:
       - name: Controllo dati (blocca dati vuoti o corrotti)
         if: always()
         run: python check_lotti.py && python check_pubblici.py
-      - name: Invia beni nuovi su Telegram
-        if: always()
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python invia_telegram.py
       - name: Salva se cambiato
         if: always()
         run: |
           git config user.name "aggiornamento-lotti"
           git config user.email "actions@users.noreply.github.com"
           git add data/lotti.json data/archivio.json data/visite.json || true
-          git add data/inviati.json || true
           git diff --staged --quiet || (git commit -m "Aggiorna lotti" && (git push || (git pull --rebase -X theirs && git push)))
       - name: Pagine dei beni (dati per il sito)
         if: always()
@@ -49,3 +42,16 @@ jobs:
           python check_pubblici.py
           git add data/beni
           git diff --staged --quiet || (git commit -m "Pagine dei beni" && (git push || (git pull --rebase -X theirs && git push)))
+      - name: Invia beni nuovi su Telegram
+        if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          git clean -fdq data/beni || true   # pagine non salvate: niente link a indirizzi che non esistono
+          python invia_telegram.py
+      - name: Salva elenco inviati su Telegram
+        if: always()
+        run: |
+          git add data/inviati.json || true
+          git diff --staged --quiet || (git commit -m "Beni inviati su Telegram" && (git push || (git pull --rebase -X theirs && git push)))
