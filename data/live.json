@@ -1,17 +1,6 @@
 {
- "aggiornato": "2026-12-15T09:24:15+00:00",
+ "aggiornato": "2026-12-15T09:33:41+00:00",
  "lotti": [
-  {
-   "id": "1748522",
-   "offerte": 0,
-   "rilanci": 0,
-   "prezzo": 1271.0,
-   "etichetta": "Prezzo base",
-   "termine": "15/12/2026 10:03",
-   "stato_asta": "Gara annullata",
-   "stato": "conclusa",
-   "esito": "senza offerte"
-  },
   {
    "id": "1734051",
    "offerte": 0,
