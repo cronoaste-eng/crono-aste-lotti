@@ -30,6 +30,8 @@ ESITO = {2: "con offerte", 3: "senza offerte"}
 DATA = Path(__file__).parent / "data"
 MAX_PAGES = 60
 MAX_DETTAGLI = 80  # pagine dei beni lette al massimo in una esecuzione
+RILETTURA_ORE = 2  # lotti attivi: pagina riletta se l'ultima lettura e' piu vecchia (offerte al prezzo base non cambiano la scheda)
+MAX_RILETTURE = 50  # rletture di aggiornamento al massimo per esecuzione, dalla piu vecchia
 HEADERS = {"User-Agent": "CronoAste-Vetrina/1.0 (+https://cronoaste.cloud)"}
 CHIAVI_DETTAGLIO = ("prezzo_minimo", "termine_carta", "termine_bonifico", "pubblicata", "lotto", "dett",
                      "prezzo_base", "offerte", "offerenti", "rilanci", "stato_asta", "stato_asta_il", "avviso_gara",
@@ -285,6 +287,8 @@ def applica_stato(l):
         l["esito"] = "con offerte" if n > 0 else "senza offerte"
     elif n and l.get("stato") == "sospesa":
         l["esito"] = "con offerte"
+    elif n and re.match(r"Gara chiusa", l.get("stato_asta") or "", re.I):
+        l["esito"] = "con offerte"  # aggiudicata in anticipo: la scheda e' ancora tra le attive
 
 
 def segna_cloud(lotti, cache, storico, nuovi_ok):
@@ -300,13 +304,31 @@ def segna_cloud(lotti, cache, storico, nuovi_ok):
     return lotti
 
 
+LETTURE = {}  # id lotto -> ora (UTC) dell'ultima lettura della pagina; salvato in data/letture.json (file a parte: lotti.json non cambia a ogni giro)
+
+
+def da_rileggere(id_):
+    """Lotto attivo con pagina letta da piu di RILETTURA_ORE ore (o mai con orario): le offerte potrebbero essere cambiate."""
+    try:
+        t = datetime.fromisoformat(LETTURE.get(str(id_)))
+        return (datetime.now(timezone.utc) - t).total_seconds() > RILETTURA_ORE * 3600
+    except (TypeError, ValueError):
+        return True
+
+
 def arricchisci(lotti, cache, budget):
     """Aggiunge i dettagli ai lotti: li riusa se già letti, altrimenti apre la pagina del bene."""
+    # lotti attivi gia' letti ma da aggiornare: i piu vecchi per primi, in numero limitato
+    scaduti = sorted(
+        (l for l in lotti if l.get("stato") == "attiva" and cache.get(l["id"]) and da_rileggere(l["id"])),
+        key=lambda l: LETTURE.get(str(l["id"])) or "")
+    forza = {l["id"] for l in scaduti[:MAX_RILETTURE]}
     for l in lotti:
         vecchio = cache.get(l["id"])
         # riletto se mancano i conteggi o se il lotto e' cambiato (nuova offerta, chiusura)
         if (
             vecchio
+            and l["id"] not in forza
             and vecchio.get("dett")
             and "pubblicata" in vecchio
             and "lotto" in vecchio
@@ -335,6 +357,7 @@ def arricchisci(lotti, cache, budget):
             r.raise_for_status()
             l.update(parse_dettagli(r.text))
             l["dett"] = True
+            LETTURE[str(l["id"])] = datetime.now(timezone.utc).isoformat(timespec="seconds")
         except Exception as e:  # noqa: BLE001
             print(f"Dettagli non letti per {l['id']}: {e}", file=sys.stderr)
         time.sleep(1)  # gentile con il server
@@ -533,6 +556,10 @@ def main():
     except (OSError, ValueError):
         storico = {}
 
+    try:
+        LETTURE.update(json.loads((DATA / "letture.json").read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        pass
     prec = {l["id"]: l for l in carica(DATA / "lotti.json")}  # elenco attive della lettura precedente
 
     # 1) vendite attive: lette ora, salvate dopo aver controllato i lotti scomparsi
@@ -584,6 +611,9 @@ def main():
 
     if attive_pronte is not None and not recupero_fallito:
         salva(DATA / "lotti.json", attive_pronte)
+        ids = {str(l["id"]) for l in attive_pronte}
+        (DATA / "letture.json").write_text(
+            json.dumps({k: v for k, v in LETTURE.items() if k in ids}, sort_keys=True, separators=(",", ":")), encoding="utf-8")
 
     sys.exit(1 if errori else 0)
 
