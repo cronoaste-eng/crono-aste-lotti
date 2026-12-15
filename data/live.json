@@ -1,6 +1,17 @@
 {
- "aggiornato": "2026-12-15T07:44:11+00:00",
+ "aggiornato": "2026-12-15T07:51:47+00:00",
  "lotti": [
+  {
+   "id": "1747843",
+   "offerte": 1,
+   "rilanci": 0,
+   "prezzo": 1000.0,
+   "etichetta": "Prezzo di aggiudicazione",
+   "termine": "15/12/2026 08:31",
+   "stato_asta": "Gara chiusa - Gara aggiudicata",
+   "stato": "conclusa",
+   "esito": "con offerte"
+  },
   {
    "id": "1734051",
    "offerte": 0,
