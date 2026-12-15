@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-15T09:00:51+00:00",
+ "aggiornato": "2026-12-15T09:03:19+00:00",
  "lotti": [
   {
    "id": "1747897",
@@ -13,17 +13,6 @@
    "esito": "con offerte"
   },
   {
-   "id": "1734051",
-   "offerte": 0,
-   "rilanci": 0,
-   "prezzo": 1225000.0,
-   "etichetta": "Prezzo base",
-   "termine": "",
-   "stato_asta": null,
-   "stato": "attiva",
-   "esito": ""
-  },
-  {
    "id": "1748522",
    "offerte": 0,
    "rilanci": 0,
@@ -33,6 +22,17 @@
    "stato_asta": "Gara annullata",
    "stato": "conclusa",
    "esito": "senza offerte"
+  },
+  {
+   "id": "1734051",
+   "offerte": 0,
+   "rilanci": 0,
+   "prezzo": 1225000.0,
+   "etichetta": "Prezzo base",
+   "termine": "",
+   "stato_asta": null,
+   "stato": "attiva",
+   "esito": ""
   },
   {
    "id": "1754804",
