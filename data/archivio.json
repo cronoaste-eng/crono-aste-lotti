@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-16T16:53:51+00:00",
+ "aggiornato": "2026-12-16T18:53:12+00:00",
  "lotti": [
   {
    "id": "1729958",
@@ -336,21 +336,28 @@
    "foto": "https://d3h8bn4njg0vla.cloudfront.net/01/58/70/50/0158705012.jpg",
    "url": "https://cronoaste.fallcoaste.it/vendita/terreno-edificabile-sito-in-c-da-castelluccio-loc-costa-saracena-comune-di-augusta-sr-mq-138-174-1732446.html",
    "cloud_pubblicata": null,
-   "prezzo_base": null,
-   "offerte": null,
-   "rilanci": null,
-   "stato_asta": null,
+   "prezzo_minimo": 1068750.0,
+   "termine_carta": "",
+   "termine_bonifico": "14/12/2026 13:00",
+   "pubblicata": "23/10/2026 16:41",
+   "lotto": "",
+   "prezzo_base": 1425000.0,
+   "offerte": 0,
+   "rilanci": 0,
+   "stato_asta": "Gara chiusa",
    "stato_asta_il": null,
    "avviso_gara": null,
+   "tipo_evento": null,
+   "data_evento": null,
+   "nota_evento": null,
+   "storico_letto": true,
    "genere": null,
    "categoria": null,
    "beni_tipologie": null,
    "pvp_pubblicata": null,
-   "canali_controllati_il": null,
    "valore_stima": null,
-   "tipo_evento": null,
-   "data_evento": null,
-   "nota_evento": null
+   "canali_controllati_il": "16/12/2026 19:53",
+   "dett": true
   },
   {
    "id": "1738946",
