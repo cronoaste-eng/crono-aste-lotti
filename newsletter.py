@@ -201,13 +201,14 @@ def card_grande(d):
 </td></tr></table></td></tr>'''
 
 def riga_scad(d, i):
+    # prezzo sotto il titolo: con la terza colonna sul telefono il titolo restava schiacciato
     bg = SOFT if i % 2 == 0 else "#ffffff"
     return f'''<tr><td style="padding:10px 12px;background:{bg};border-top:1px solid {LINE}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-<td width="68" valign="middle">{foto_cell(d, 56, 56, d["titolo"])}</td>
-<td valign="middle" style="padding:0 10px;font-size:14px;line-height:1.4;color:{NAVY}">{link(d, esc(d["titolo"]))}<br>
+<td width="68" valign="top">{foto_cell(d, 56, 56, d["titolo"])}</td>
+<td valign="top" style="padding:0 0 0 2px;font-size:14px;line-height:1.4;color:{NAVY}">{link(d, esc(d["titolo"]))}<br>
+<b style="font-size:15px;white-space:nowrap">{esc(d["prezzo"])}</b><br>
 <span style="font-size:12px;color:{INK2}">Trib. {esc(d["tribunale"])} &middot; deposito entro {esc(d["deposito"])}</span></td>
-<td valign="middle" align="right" style="font-size:14px;font-weight:bold;color:{NAVY};white-space:nowrap">{esc(d["prezzo"])}</td>
 </tr></table></td></tr>'''
 
 CON_FOTO = 45  # oltre questo numero di righe niente miniatura: l'email resta leggera anche nelle settimane piene
