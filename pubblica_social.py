@@ -106,13 +106,15 @@ REGIONI = {"catania": "Sicilia", "siracusa": "Sicilia", "caltagirone": "Sicilia"
            "barcellona pozzo di gotto": "Sicilia", "messina": "Sicilia", "palermo": "Sicilia", "cosenza": "Calabria",
            "paola": "Calabria", "castrovillari": "Calabria", "milano": "Lombardia", "teramo": "Abruzzo"}
 TEMI = [  # (parole nel titolo, etichetta, hashtag)
-    (("veicolo", "autovettura", r"auto\b", "autocarro", "camion", "motociclo", "motoveicolo", "scooter", "rimorchio"), "Veicolo", "#autousate #motousate"),
+    (("furgon", "autocarro furgonato", "fiorino", "dobl"), "Furgone", "#furgoni #furgoniusati"),
+    (("autovettura", "autoveicolo", r"auto\b"), "Auto", "#autousate #autoallasta"),
+    (("veicolo", "autocarro", "camion", "motociclo", "motoveicolo", "scooter", "rimorchio"), "Veicolo", "#autousate #motousate"),
     (("villa", "appartamento", "immobile", "abitazione", "fabbricato", "quota indivisa", r"local[ei]\b"), "Immobile", "#immobili #casaallasta"),
     (("terreno", "terreni"), "Terreno", "#terreni #terrenoinvendita"),
     (("azienda", "punto vendita", "compendio"), "Azienda", "#aziendainvendita #cessioneazienda"),
     (("imbarcazione",), "Imbarcazione", "#barche #nautica"),
     (("arred", "mobilio", "divano", r"lett[oi]\b", "tavolo", "armadio", "vetrina", "elettrodomestic", "pianoforte", "biliardo", "calcio balilla"), "Arredi", "#arredamento #occasione"),
-    (("bancone", "macchin", "attrezzature", "gruppo elettrogeno", r"gru\b", "frigo", "utensileria"), "Attrezzature", "#attrezzature #macchinari"),
+    (("benna", "bancone", "macchin", "attrezzature", "gruppo elettrogeno", r"gru\b", "frigo", "utensileria"), "Attrezzature", "#attrezzature #macchinari"),
 ]
 
 
