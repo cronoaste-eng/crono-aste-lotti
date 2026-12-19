@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-19T07:37:55+00:00",
+ "aggiornato": "2026-12-19T07:39:24+00:00",
  "lotti": [
   {
    "id": "1734051",
@@ -36,9 +36,9 @@
   },
   {
    "id": "1765898",
-   "offerte": 2,
+   "offerte": 3,
    "rilanci": 0,
-   "prezzo": 1.0,
+   "prezzo": 50.0,
    "etichetta": "Prezzo ultimo tentativo",
    "termine": "12/01/2027 12:00",
    "stato_asta": "Manifestazione aperta",
