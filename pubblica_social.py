@@ -39,6 +39,13 @@ MODE = (os.environ.get("SOCIAL_MODE") or "dry").strip().lower()
 FORCE = os.environ.get("SOCIAL_FORCE") == "1"
 STORIE = os.environ.get("SOCIAL_STORIE", "1") != "0"
 STORIA_ORE_MAX = 20  # una Storia non ancora uscita dopo 20 ore dal post si scarta
+GRUPPI_ON = os.environ.get("SOCIAL_GRUPPI", "1") == "1"  # Facebook: post di gruppo, Instagram invariato
+ORE_GRUPPI = (10, 13, 17)  # al massimo un post di gruppo per ciascuna fascia
+MAX_FOTO = 10
+GRUPPI = [("\U0001F69A Auto, furgoni e veicoli all'asta", "veicoli", ("Auto", "Furgone", "Veicolo", "Imbarcazione")),
+          ("\U0001F3E0 Immobili, terreni e aziende all'asta", "immobili", ("Immobile", "Terreno", "Azienda")),
+          ("\U0001FA91 Arredi ed elettrodomestici all'asta", "arredi", ("Arredi",)),
+          ("\U0001F6E0 Attrezzature e altri beni all'asta", "altro", ("Attrezzature", "Bene"))]
 MAX_RUN = int(os.environ.get("SOCIAL_MAX_RUN") or 2)
 MAX_DAY = int(os.environ.get("SOCIAL_MAX_DAY") or 8)
 ORE = os.environ.get("SOCIAL_ORE") or "9-19"
@@ -277,6 +284,8 @@ def recupera_instagram(registro, attivi, token_ig, adesso):
     for v in registro:
         if not (v.get("facebook") and not v.get("instagram") and v.get("foto_id")):
             continue
+        if v.get("fb_post"):  # uscito in un post di gruppo: Instagram ha la sua coda
+            continue
         if (v.get("ig_tentativi") or 0) >= MAX_TENTATIVI_IG:
             continue
         try:
@@ -377,6 +386,102 @@ def rinnova_token(stato):
     return token
 
 
+def riga_gruppo(n, l):
+    min_ = l.get("prezzo_minimo")
+    prezzo = min_ if min_ is not None else l.get("prezzo")
+    titolo = l["titolo"] if len(l["titolo"]) <= 70 else l["titolo"][:70].rsplit(" ", 1)[0].rstrip(" .,;:-") + "..."
+    info = []
+    if prezzo is not None:
+        info.append("da \u20ac %s" % euro(prezzo))
+    dep = l.get("termine_carta") or l.get("termine_bonifico") or ""
+    if dep:
+        info.append("offerte entro il %s" % dep.split(" ")[0])
+    if l.get("tribunale"):
+        info.append("Trib. " + l["tribunale"])
+    return "%d. %s\n%s\n%s" % (n, titolo, " - ".join(info), pagina_bene(l, "facebook").split("&")[0])
+
+
+def testo_gruppo(intestazione, beni):
+    testa = "%s: %d %s" % (intestazione, len(beni), "nuovo" if len(beni) == 1 else "nuovi")
+    return "\n\n".join([testa] + [riga_gruppo(i, l) for i, l in enumerate(beni, 1)] + ["Tutti i beni in vendita: " + SITO_BENI.split("&")[0]])
+
+
+def scegli_gruppo(coda):
+    """Prima il gruppo con la scadenza piu' vicina, a parita' quello con piu' beni."""
+    scelte = []
+    for intestazione, nome, temi in GRUPPI:
+        g = sorted((l for l in coda if tema(l)[0] in temi), key=scadenza)
+        if g:
+            scelte.append((scadenza(g[0]), -len(g), intestazione, g[:MAX_FOTO]))
+    if not scelte:
+        return None, []
+    s = min(scelte, key=lambda x: x[:2])
+    return s[2], s[3]
+
+
+def carica_foto_nascosta(percorso):
+    """Foto caricata sulla Pagina senza comparire nel diario. Restituisce (id, indirizzo)."""
+    with open(percorso, "rb") as f:
+        r = requests.post("%s/%s/photos" % (GRAPH_FB, FB_PAGE), data={"published": "false", "access_token": FB_TOKEN},
+                          files={"source": ("bene.jpg", f, "image/jpeg")}, timeout=90)
+    if not r.ok:
+        raise RuntimeError("Facebook (foto): " + errore_api(r))
+    foto_id = r.json().get("id")
+    return foto_id, url_foto(foto_id, FB_TOKEN)
+
+
+def pubblica_gruppo(attivi, registro, visti, adesso):
+    """Un post con piu' foto, se la fascia di oggi e' ancora libera. Restituisce il numero di errori."""
+    oggi = adesso.strftime("%Y-%m-%d")
+    dovuti = sum(1 for h in ORE_GRUPPI if adesso.hour >= h)
+    fatti = len({v.get("fb_post") for v in registro if v.get("fb_post") and str(v.get("facebook")).startswith(oggi)})
+    if fatti >= dovuti and not FORCE:
+        return 0
+    voci = {v["id"]: v for v in registro}
+    # in coda: mai usciti su Facebook (esclusi quelli segnati visti al primo avvio, che non hanno una voce)
+    coda = [l for i, l in attivi.items()
+            if not voci.get(i, {}).get("facebook") and (i in voci or i not in visti)
+            and scadenza(l) >= adesso.replace(tzinfo=None)]
+    intestazione, beni = scegli_gruppo(coda)
+    if not beni:
+        return 0
+    foto = []
+    for l in beni:
+        l["titolo"] = titolo_completo(l)
+        try:
+            percorso = USCITA / ("%s.jpg" % l["id"])
+            immagine_social.crea(l).save(percorso, quality=92)
+            if MODE == "dry":
+                foto.append((l, None))
+                continue
+            foto.append((l, carica_foto_nascosta(percorso)[0]))
+        except Exception as e:  # noqa: BLE001
+            print("ATTENZIONE foto del bene %s: %s" % (l["id"], e), file=sys.stderr)
+    if not foto:
+        return 1
+    testo = testo_gruppo(intestazione, [l for l, _ in foto])
+    if MODE == "dry":
+        print("--- post di gruppo ---\n%s\n" % testo)
+        return 0
+    dati = {"message": testo, "access_token": FB_TOKEN}
+    for i, (_, fid) in enumerate(foto):
+        dati["attached_media[%d]" % i] = json.dumps({"media_fbid": fid})
+    r = requests.post("%s/%s/feed" % (GRAPH_FB, FB_PAGE), data=dati, timeout=90)
+    if not r.ok:
+        print("ERRORE Facebook, post di gruppo: %s" % errore_api(r), file=sys.stderr)
+        return 1
+    post = r.json().get("id")
+    for l, fid in foto:
+        v = voci.get(l["id"])
+        if v is None:
+            v = {"id": l["id"], "titolo": l.get("titolo"), "tribunale": l.get("tribunale"), "asta": l.get("inizio"),
+                 "instagram": None}
+            registro.append(v)
+        v.update(facebook=adesso.isoformat(timespec="seconds"), fb_post=post, foto_id=v.get("foto_id") or fid)
+    print("Facebook ok: post di gruppo %s con %d beni." % (post, len(foto)))
+    return 0
+
+
 def main():
     d = carica(LOTTI)
     lotti = [l for l in (d or {}).get("lotti", []) if l.get("stato") == "attiva" and l.get("id") and l.get("foto")]
@@ -405,18 +510,18 @@ def main():
         if recupera_instagram(registro_prec, attivi, rinnova_token(stato), adesso):
             REGISTRO.parent.mkdir(exist_ok=True)
             REGISTRO.write_text(json.dumps(registro_prec, ensure_ascii=False, indent=1), encoding="utf-8")
-    visti |= {str(v.get("id")) for v in registro_prec if v.get("id") and v.get("facebook")}
+    visti |= {str(v.get("id")) for v in registro_prec if v.get("id") and (v.get("instagram") if GRUPPI_ON else v.get("facebook"))}
     nuovi = [l for l in lotti if l["id"] not in visti]
     if MODE in ("uno", "storia"):
         nuovi = sorted(lotti, key=lambda l: quando(l.get("pubblicata")) or datetime(2000, 1, 1), reverse=True)[:1]
     else:
         nuovi.sort(key=scadenza)
     fatti_oggi = max(stato.get("giorni", {}).get(oggi, 0),
-                     sum(1 for v in registro_prec if str(v.get("facebook") or "").startswith(oggi)))
+                     sum(1 for v in registro_prec if str(v.get("instagram" if GRUPPI_ON else "facebook") or "").startswith(oggi)))
     disponibili = max(0, MAX_DAY - fatti_oggi) if MODE == "send" else MAX_RUN
     da_fare = nuovi[: min(MAX_RUN, disponibili)]
     print("Beni nuovi: %d; oggi gia' pubblicati: %d; questa volta: %d." % (len(nuovi), fatti_oggi, len(da_fare)))
-    if not da_fare and not (MODE == "send" and STORIE and stato.get("storie")):
+    if not da_fare and not (MODE == "send" and (GRUPPI_ON or (STORIE and stato.get("storie")))):
         return 0
     USCITA.mkdir(exist_ok=True)
     token_ig = rinnova_token(stato) if MODE in ("uno", "send", "storia") else IG_TOKEN
@@ -434,6 +539,32 @@ def main():
         if MODE == "dry":
             immagine_social.crea_storia(l).save(USCITA / ("%s_storia.jpg" % l["id"]), quality=92)
             print("--- %s ---\nFacebook:\n%s\nInstagram:\n%s\n" % (l["id"], didascalia(l, False), didascalia(l, True)))
+            continue
+        if GRUPPI_ON and MODE == "send":
+            try:
+                if not token_ig:
+                    raise RuntimeError("manca il token Instagram")
+                foto_id, url_img = carica_foto_nascosta(percorso)
+                post = pubblica_instagram(url_img, didascalia(l, True), token_ig)
+            except Exception as e:  # noqa: BLE001
+                print("ERRORE Instagram, bene %s: %s" % (l["id"], e), file=sys.stderr)
+                errori += 1
+                falliti = stato.setdefault("ig_err", {})
+                falliti[l["id"]] = falliti.get(l["id"], 0) + 1
+                if falliti[l["id"]] >= MAX_TENTATIVI_IG:
+                    visti.add(l["id"])
+                continue
+            print("Instagram ok: bene %s (post %s)." % (l["id"], post))
+            v = next((x for x in registro if x.get("id") == l["id"]), None)
+            if v is None:
+                v = {"id": l["id"], "titolo": l.get("titolo"), "tribunale": l.get("tribunale"), "asta": l.get("inizio"),
+                     "facebook": None, "foto_id": foto_id}
+                registro.append(v)
+            v["instagram"] = adesso.isoformat(timespec="seconds")
+            visti.add(l["id"])
+            stato.setdefault("giorni", {})[oggi] = stato.get("giorni", {}).get(oggi, 0) + 1
+            if STORIE:
+                nuove_storie.append({"id": l["id"], "quando": v["instagram"]})
             continue
         try:
             foto_id, url_img = pubblica_facebook(percorso, didascalia(l, False))
@@ -458,6 +589,8 @@ def main():
             errori += 1
         if STORIE:
             nuove_storie.append({"id": l["id"], "quando": adesso.isoformat(timespec="seconds")})
+    if GRUPPI_ON and MODE in ("send", "dry"):
+        errori += pubblica_gruppo({l["id"]: l for l in lotti}, registro, visti, adesso)
     if MODE in ("uno", "send"):
         # Storie sfalsate: a ogni esecuzione esce UNA Storia, di un bene pubblicato in una esecuzione precedente
         attivi = {l["id"]: l for l in lotti}
