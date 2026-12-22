@@ -361,9 +361,11 @@ def controlla_social():
             return False
     del_g = {x.get("id") for x in registro if data_g(x)}
     doppi = sorted({i for i in ids if ids.count(i) > 1 and i in del_g})  # solo doppioni che toccano il giorno
-    def del_giorno(campo):
+    def del_giorno(campo, solo_feed=False):
         n = 0
         for x in registro:
+            if solo_feed and x.get("fb_post"):  # post di gruppo: tetto a parte, non quello della bacheca
+                continue
             v = x.get(campo)
             if v:
                 try:
@@ -373,6 +375,8 @@ def controlla_social():
                     pass
         return n
     fb, ig = del_giorno("facebook"), del_giorno("instagram")
+    fb_feed = del_giorno("facebook", solo_feed=True)
+    gruppo_post = sorted({x.get("fb_post") for x in registro if x.get("fb_post") and data_g(x)})
     runs = [r for r in run_del_giorno("social.yml") if r.get("conclusion") in ("success", "failure")]
     errori, in_attesa, send, recuperi = 0, None, 0, 0
     for r in runs:
@@ -384,18 +388,19 @@ def controlla_social():
         m = re.findall(r"^Beni nuovi: (\d+); oggi gia' pubblicati: (\d+); questa volta: (\d+)", t, re.M)
         if m:
             in_attesa = int(m[-1][0])
-    motivo = "FB %d, IG %d post; %d run (send %d)" % (fb, ig, len(runs), send) + ("; %d di recupero" % recuperi if recuperi else "")
+    motivo = "FB %d, IG %d post; %d run (send %d)" % (fb, ig, len(runs), send) + ("; %d di recupero" % recuperi if recuperi else "") + (
+        "; %d di gruppo (%d post)" % (fb - fb_feed, len(gruppo_post)) if gruppo_post else "")
     if doppi:
         esito("Social FB/IG", ERR, motivo + "; doppioni nel registro: " + ", ".join(doppi[:5]))
-    elif fb > 8 or (ig - recuperi) > 8:
+    elif fb_feed > 8 or (ig - recuperi) > 8:
         esito("Social FB/IG", ERR, motivo + "; superato il tetto di 8")
     elif not FERIALE:
-        esito("Social FB/IG", OK if fb == 0 else ATT, motivo + " (giorno festivo: non previsto)")
-    elif fb == 0 and (in_attesa or 0) > 0:
+        esito("Social FB/IG", OK if fb_feed == 0 else ATT, motivo + " (giorno festivo: non previsto)")
+    elif fb_feed == 0 and (in_attesa or 0) > 0:
         esito("Social FB/IG", ERR, motivo + "; %d beni in attesa ma nessun post" % in_attesa)
-    elif fb == 0 and not runs:
+    elif fb_feed == 0 and not runs:
         esito("Social FB/IG", ERR, motivo + "; il workflow non e' mai partito")
-    elif errori or fb != (ig - recuperi):
+    elif errori or fb_feed != (ig - recuperi):
         esito("Social FB/IG", ATT, motivo + ("; %d errori nei log" % errori if errori else "; FB e IG diversi"))
     else:
         esito("Social FB/IG", OK, motivo + ("; in attesa %d" % in_attesa if in_attesa else ""))
