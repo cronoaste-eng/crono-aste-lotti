@@ -396,11 +396,11 @@ def controlla_social():
         esito("Social FB/IG", ERR, motivo + "; superato il tetto di 8")
     elif not FERIALE:
         esito("Social FB/IG", OK if fb_feed == 0 else ATT, motivo + " (giorno festivo: non previsto)")
-    elif fb_feed == 0 and (in_attesa or 0) > 0:
+    elif ((fb_feed == 0 and not gruppo_post) or ig == 0) and (in_attesa or 0) > 0:
         esito("Social FB/IG", ERR, motivo + "; %d beni in attesa ma nessun post" % in_attesa)
-    elif fb_feed == 0 and not runs:
+    elif not runs:
         esito("Social FB/IG", ERR, motivo + "; il workflow non e' mai partito")
-    elif errori or fb_feed != (ig - recuperi):
+    elif errori or (fb_feed and fb_feed != (ig - recuperi)):
         esito("Social FB/IG", ATT, motivo + ("; %d errori nei log" % errori if errori else "; FB e IG diversi"))
     else:
         esito("Social FB/IG", OK, motivo + ("; in attesa %d" % in_attesa if in_attesa else ""))
