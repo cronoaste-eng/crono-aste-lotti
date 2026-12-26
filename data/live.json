@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-26T18:42:47+00:00",
+ "aggiornato": "2026-12-26T18:50:22+00:00",
  "lotti": [
   {
    "id": "1734051",
@@ -14,7 +14,7 @@
   },
   {
    "id": "1765896",
-   "offerte": 1,
+   "offerte": 2,
    "rilanci": 0,
    "prezzo": 300.0,
    "etichetta": "Prezzo ultimo tentativo",
