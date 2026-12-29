@@ -13,7 +13,8 @@ Variabili d'ambiente:
                storia (prova: pubblica davvero SOLO la Storia del bene piu' recente, senza post)
   SOCIAL_STORIE (default 1: Storie sfalsate, una per esecuzione, dal bene pubblicato in un'esecuzione precedente; 0 = solo post)
   FB_PAGE_TOKEN (segreto), FB_PAGE_ID, INSTAGRAM_TOKEN (segreto), IG_USER_ID
-  SOCIAL_MAX_RUN (default 2: beni per esecuzione), SOCIAL_MAX_DAY (default 8: beni al giorno)
+  SOCIAL_MAX_RUN (default 2: beni per esecuzione), SOCIAL_MAX_DAY (default 20: beni al giorno;
+                 alzato da 8 il 29 dic 2026 per smaltire l'arretrato Instagram dei post di gruppo)
   SOCIAL_ORE (default 9-19 ore italiane, solo giorni feriali; SOCIAL_FORCE=1 ignora orario e giorno)
 """
 import html
@@ -47,7 +48,7 @@ GRUPPI = [("\U0001F69A Auto, furgoni e veicoli all'asta", "veicoli", ("Auto", "F
           ("\U0001FA91 Arredi ed elettrodomestici all'asta", "arredi", ("Arredi",)),
           ("\U0001F6E0 Attrezzature e altri beni all'asta", "altro", ("Attrezzature", "Bene"))]
 MAX_RUN = int(os.environ.get("SOCIAL_MAX_RUN") or 2)
-MAX_DAY = int(os.environ.get("SOCIAL_MAX_DAY") or 8)
+MAX_DAY = int(os.environ.get("SOCIAL_MAX_DAY") or 20)
 ORE = os.environ.get("SOCIAL_ORE") or "9-19"
 FB_TOKEN = os.environ.get("FB_PAGE_TOKEN", "")
 FB_PAGE = os.environ.get("FB_PAGE_ID", "")
