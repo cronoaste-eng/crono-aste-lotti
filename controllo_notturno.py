@@ -356,6 +356,10 @@ TETTO_SOCIAL = 20  # deve seguire MAX_DAY in pubblica_social.py (alzato da 8 il 
 def controlla_social():
     registro, _ = file_al("data/social_log.json", FINE)
     registro = registro or []
+    lotti_fine, _ = file_al("data/lotti.json", FINE)
+    attivi_lotti = {str(l.get("id")) for l in (lotti_fine or {}).get("lotti", []) if l.get("stato") == "attiva"}
+    con_fb = {str(x.get("id")) for x in registro if x.get("facebook")}
+    senza_fb = len(attivi_lotti - con_fb)  # beni attivi senza ALCUN post Facebook (coda reale dei gruppi)
     ids = [x.get("id") for x in registro]
     def data_g(x):
         try:
@@ -399,8 +403,9 @@ def controlla_social():
         esito("Social FB/IG", ERR, motivo + "; superato il tetto di %d" % TETTO_SOCIAL)
     elif not FERIALE:
         esito("Social FB/IG", OK if fb_feed == 0 else ATT, motivo + " (giorno festivo: non previsto)")
-    elif ((fb_feed == 0 and not gruppo_post) or ig == 0) and (in_attesa or 0) > 0:
-        esito("Social FB/IG", ERR, motivo + "; %d beni in attesa ma nessun post" % in_attesa)
+    elif (fb_feed == 0 and not gruppo_post and senza_fb > 0) or (ig == 0 and (in_attesa or 0) > 0):
+        extra = ("; %d beni senza Facebook" % senza_fb) if (fb_feed == 0 and not gruppo_post and senza_fb > 0) else ("; %d beni in attesa" % in_attesa)
+        esito("Social FB/IG", ERR, motivo + extra + " ma nessun post")
     elif not runs:
         esito("Social FB/IG", ERR, motivo + "; il workflow non e' mai partito")
     elif errori or (fb_feed and fb_feed != (ig - recuperi)):
