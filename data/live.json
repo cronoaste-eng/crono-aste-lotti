@@ -1,17 +1,6 @@
 {
- "aggiornato": "2026-12-30T07:54:09+00:00",
+ "aggiornato": "2026-12-30T07:55:17+00:00",
  "lotti": [
-  {
-   "id": "1762072",
-   "offerte": 0,
-   "rilanci": 0,
-   "prezzo": 3068.0,
-   "etichetta": "Prezzo base",
-   "termine": "30/12/2026 08:25",
-   "stato_asta": "Gara chiusa",
-   "stato": "conclusa",
-   "esito": "senza offerte"
-  },
   {
    "id": "1762077",
    "offerte": 0,
