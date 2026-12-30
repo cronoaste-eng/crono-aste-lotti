@@ -350,6 +350,9 @@ def controlla_whatsapp():
 
 
 # ---------------------------------------------------------------- 5. social
+TETTO_SOCIAL = 20  # deve seguire MAX_DAY in pubblica_social.py (alzato da 8 il 29 dic)
+
+
 def controlla_social():
     registro, _ = file_al("data/social_log.json", FINE)
     registro = registro or []
@@ -392,8 +395,8 @@ def controlla_social():
         "; %d di gruppo (%d post)" % (fb - fb_feed, len(gruppo_post)) if gruppo_post else "")
     if doppi:
         esito("Social FB/IG", ERR, motivo + "; doppioni nel registro: " + ", ".join(doppi[:5]))
-    elif fb_feed > 8 or (ig - recuperi) > 8:
-        esito("Social FB/IG", ERR, motivo + "; superato il tetto di 8")
+    elif fb_feed > TETTO_SOCIAL or (ig - recuperi) > TETTO_SOCIAL:
+        esito("Social FB/IG", ERR, motivo + "; superato il tetto di %d" % TETTO_SOCIAL)
     elif not FERIALE:
         esito("Social FB/IG", OK if fb_feed == 0 else ATT, motivo + " (giorno festivo: non previsto)")
     elif ((fb_feed == 0 and not gruppo_post) or ig == 0) and (in_attesa or 0) > 0:
